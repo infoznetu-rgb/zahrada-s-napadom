@@ -47,6 +47,20 @@
   <script src="garden-tools.js?v=1" defer></script>
   <script src="home-engagement.js?v=2" defer></script>
 <style>#videa[hidden],[data-home-videos-link][hidden]{display:none!important}</style><meta name="twitter:title" content="Nápady do záhrady, návody a kalkulačky">
+<style>
+.home-page .pro-directory{margin-block:clamp(20px,4vw,48px);padding:clamp(18px,3vw,36px);background:#f5f7ef;border:1px solid #dce5d6;border-radius:24px;color:#213b2b}
+.pro-directory h2{font-size:clamp(1.6rem,3vw,2.4rem);line-height:1.15;margin:8px 0 12px;color:#213b2b}
+.pro-directory p{margin:0 0 20px;color:#425b49;max-width:65ch}
+.pro-directory .pro-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pro-directory .pro-link{display:flex;flex-direction:column;gap:6px;min-width:0;padding:18px;border:1px solid #dce5d6;border-radius:14px;background:#fff;color:#213b2b;text-decoration:none;line-height:1.4}
+.pro-directory .pro-link:hover{border-color:#52784e;background:#edf4e9}
+.pro-directory .pro-link:focus-visible{outline:3px solid #356344;outline-offset:3px}
+.pro-directory .pro-link strong{font-size:1.1rem;color:#213b2b}
+.pro-directory .pro-link small{color:#425b49;font-size:.9rem}
+.pro-directory .pro-link span{font-size:.85rem;font-weight:700;color:#356344;margin-top:auto}
+@media(max-width:720px){.pro-directory .pro-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pro-directory .pro-link{padding:14px}}
+@media(max-width:350px){.pro-directory .pro-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body class="home-page" data-seo-source="static">
   <a class="skip" href="#obsah">Preskočiť na obsah</a>
@@ -154,6 +168,7 @@
       </aside>
     </section>
 
+    <section class="pro-directory container" aria-labelledby="pro-directory-title"><span class="kicker">ZÁHRADA · DIELŇA · PRAKTICKÉ POMÔCKY</span><h2 id="pro-directory-title">Od nápadu k hotovému projektu</h2><p>Všetko potrebné pre záhradu a domácu dielňu na jednom mieste. Vyber si, čo práve potrebuješ.</p><div class="pro-grid"><a class="pro-link" href="/temy/zahrada.html"><strong>Pestovanie</strong><small>Záhony, rastliny a starostlivosť</small><span>Otvoriť →</span></a><a class="pro-link" href="/kalendar.html"><strong>Kalendár prác</strong><small>Čo robiť počas roka</small><span>Otvoriť →</span></a><a class="pro-link" href="/dielna-s-napadom/"><strong>Dielňa</strong><small>Vlastné realizácie a návody</small><span>Otvoriť →</span></a><a class="pro-link" href="/fotogaleria/"><strong>Fotogaléria</strong><small>Inšpirácia z vlastnej tvorby</small><span>Otvoriť →</span></a><a class="pro-link" href="/pomocky.html"><strong>Kalkulačky</strong><small>Materiál a plánovanie</small><span>Otvoriť →</span></a><a class="pro-link" href="/bazar.html"><strong>Bazár</strong><small>Bezplatné inzeráty</small><span>Otvoriť →</span></a></div></section>
     <section id="rychly-start" class="home-discovery container" aria-labelledby="discovery-title">
       <div class="home-discovery-shell">
         <div class="home-discovery-head">
@@ -250,7 +265,7 @@
 
       <article id="static-project-fallback" class="project-showcase">
         <div class="project-real-photo">
-          <img src="assets/posts/terasova-hojdacia-lavicka/hlavna.webp" alt="Hotová kovová terasová hojdacia lavička s vankúšmi v záhrade" width="1000" height="667" loading="eager">
+          <img src="assets/posts/terasova-hojdacia-lavicka/hlavna.webp" alt="Hotová kovová terasová hojdacia lavička s vankúšmi v záhrade" width="1000" height="667" loading="lazy" decoding="async">
           <span class="photo-badge">NOVÝ PRÍSPEVOK</span>
         </div>
         <div class="project-story">
