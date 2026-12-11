@@ -22,9 +22,9 @@
   <link rel="alternate" hreflang="pl" href="https://zahradasnapadom.sk/pl/">
   <link rel="alternate" hreflang="x-default" href="https://zahradasnapadom.sk/">
   <title>Nápady do záhrady, návody a kalkulačky | Záhrada s nápadom</title>
-  <meta property="og:type" content="website"><meta property="og:locale" content="sk_SK"><meta property="og:site_name" content="Záhrada s nápadom"><meta property="og:title" content="Nápady do záhrady, návody a kalkulačky"><meta property="og:description" content="Vlastné projekty do záhrady a dielne, praktické návody a bezplatné kalkulačky zeminy, betónu, farby, mulču či dažďovej vody."><meta property="og:url" content="https://zahradasnapadom.sk/"><meta property="og:image" content="https://zahradasnapadom.sk/assets/hero-ziva-zahrada.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://zahradasnapadom.sk/#organization","name":"Záhrada s nápadom","url":"https://zahradasnapadom.sk/","logo":"https://zahradasnapadom.sk/app-icon.svg","sameAs":["https://www.facebook.com/zahradasnapadom"]},{"@type":"WebSite","@id":"https://zahradasnapadom.sk/#website","url":"https://zahradasnapadom.sk/","name":"Záhrada s nápadom","inLanguage":"sk-SK","publisher":{"@id":"https://zahradasnapadom.sk/#organization"}},{"@type":"WebPage","@id":"https://zahradasnapadom.sk/#webpage","url":"https://zahradasnapadom.sk/","name":"Nápady do záhrady, návody a kalkulačky","description":"Vlastné projekty do záhrady a dielne, praktické návody a bezplatné kalkulačky zeminy, betónu, farby, mulču či dažďovej vody.","inLanguage":"sk-SK","isPartOf":{"@id":"https://zahradasnapadom.sk/#website"}}]}</script>
-  <link rel="preload" as="image" href="assets/hero-ziva-zahrada-640.webp" media="(max-width: 720px)" fetchpriority="high">
-  <link media="(min-width: 721px)" rel="preload" as="image" href="assets/hero-ziva-zahrada-640.webp" imagesrcset="assets/hero-ziva-zahrada-640.webp 640w, assets/hero-ziva-zahrada-960.webp 960w, assets/hero-ziva-zahrada.webp 1491w" imagesizes="100vw" fetchpriority="high">
+  <meta property="og:type" content="website"><meta property="og:locale" content="sk_SK"><meta property="og:site_name" content="Záhrada s nápadom"><meta property="og:title" content="Nápady do záhrady, návody a kalkulačky"><meta property="og:description" content="Vlastné projekty do záhrady a dielne, praktické návody a bezplatné kalkulačky zeminy, betónu, farby, mulču či dažďovej vody."><meta property="og:url" content="https://zahradasnapadom.sk/"><meta property="og:image" content="https://zahradasnapadom.sk/blog/zimny-audit-zahrady-po-odmaku/foto.webp"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://zahradasnapadom.sk/#organization","name":"Záhrada s nápadom","url":"https://zahradasnapadom.sk/","logo":"https://zahradasnapadom.sk/app-icon.svg","sameAs":["https://www.facebook.com/zahradasnapadom"]},{"@type":"WebSite","@id":"https://zahradasnapadom.sk/#website","url":"https://zahradasnapadom.sk/","name":"Záhrada s nápadom","inLanguage":"sk-SK","publisher":{"@id":"https://zahradasnapadom.sk/#organization"}},{"@type":"WebPage","@id":"https://zahradasnapadom.sk/#webpage","url":"https://zahradasnapadom.sk/","name":"Nápady do záhrady, návody a kalkulačky","description":"Vlastné projekty do záhrady a dielne, praktické návody a bezplatné kalkulačky zeminy, betónu, farby, mulču či dažďovej vody.","inLanguage":"sk-SK","isPartOf":{"@id":"https://zahradasnapadom.sk/#website"}}]}</script>
+
+
   <link rel="stylesheet" href="zahrada.css?v=10">
   <link rel="stylesheet" href="studio-2026.css?v=1">
   <link rel="stylesheet" href="spring-2026.css?v=3">
@@ -91,7 +91,17 @@ body.home-page{background:#f8f7f2;color:#23372b}
 @media(max-width:720px){.home-page .hero.container{margin-top:12px}.home-page .hero-main{min-height:0;border-radius:16px}.home-page .hero-copy{padding:32px 22px}.home-page .hero h1{font-size:clamp(2.3rem,9vw,3.5rem)}.home-page .hero-shade{background:linear-gradient(90deg,rgba(13,39,26,.94),rgba(13,39,26,.70))}.home-page .hero-side{grid-template-columns:1fr}.home-page .hero-side .side-card{padding:18px}.home-page .hero-actions .btn{min-height:44px}.home-page .hero-proof{display:none}}
 @media(prefers-reduced-motion:reduce){.home-page *, .home-page *::before,.home-page *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
-</head>
+<style>
+body.home-page .studio-hero{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;align-items:stretch}
+body.home-page .studio-hero .hero-main{position:relative;display:flex;align-items:flex-end;min-height:440px;overflow:hidden;background:#263a2b}
+body.home-page .studio-hero .hero-art,body.home-page .studio-hero .hero-shade{position:absolute;inset:0;width:100%;height:100%}
+body.home-page .studio-hero .hero-photo{width:100%;height:100%;object-fit:cover}
+body.home-page .studio-hero .hero-shade{background:linear-gradient(0deg,rgba(8,24,17,.96),rgba(8,24,17,.65) 43%,transparent 84%)}
+body.home-page .studio-hero .hero-copy{position:relative;z-index:2;padding:clamp(22px,4vw,48px);color:white}
+body.home-page .studio-hero .hero-copy :is(h1,p){color:white}
+.editor-picks{display:grid;gap:12px}.editor-picks>a{display:grid;grid-template-columns:38% 1fr;align-items:center;overflow:hidden;border-radius:16px;background:#f3f2e9;color:#203b2e;text-decoration:none}.editor-picks img{width:100%;height:100%;min-height:120px;object-fit:cover}.editor-picks a>div{padding:clamp(12px,2vw,26px)}.editor-picks h2{font:600 clamp(1.2rem,2.1vw,1.9rem)/1.13 Georgia,serif;margin:.35em 0}.editor-picks p{margin:0;line-height:1.45}.editor-picks small{color:#436145}.editor-picks a:hover h2,.editor-picks a:focus-visible h2{text-decoration:underline}
+@media(max-width:800px){body.home-page .studio-hero{grid-template-columns:minmax(0,1fr)}body.home-page .studio-hero .hero-main{min-height:335px}.editor-picks>a{grid-template-columns:32% 1fr}.editor-picks img{max-height:160px}}
+</style></head>
 <body class="home-page" data-seo-source="static">
   <a class="skip" href="#obsah">Preskočiť na obsah</a>
 
@@ -145,56 +155,20 @@ body.home-page{background:#f8f7f2;color:#23372b}
     <section id="domov" class="hero container studio-hero">
       <article class="hero-main">
         <div class="hero-art" aria-hidden="true">
-          <picture>
-            <source media="(max-width: 720px)" srcset="assets/hero-ziva-zahrada-640.webp">
-          <img class="hero-photo" src="assets/hero-ziva-zahrada.webp" srcset="assets/hero-ziva-zahrada-640.webp 640w, assets/hero-ziva-zahrada-960.webp 960w, assets/hero-ziva-zahrada.webp 1491w" sizes="100vw" alt="" width="1491" height="1055" fetchpriority="high" decoding="async">
-          </picture>
-          <span class="hero-orbit orbit-one"></span>
-          <span class="hero-orbit orbit-two"></span>
+          <img class="hero-photo" src="/blog/zimny-audit-zahrady-po-odmaku/foto.webp" alt="" width="960" height="640" fetchpriority="high">
+          
+          
         </div>
         <div class="hero-shade"></div>
         <div class="hero-copy">
-          <div class="hero-topline">
-            <span id="cms-hero-eyebrow" class="eyebrow">ZÁHRADA • DIELŇA • VLASTNÁ TVORBA</span>
-            <span class="hero-edition">EST. 2026 · SK</span>
-          </div>
-          <h1 id="cms-hero-title" data-static-content>Dobré nápady. Krásna záhrada.</h1>
-          <p id="cms-hero-text">Praktické návody, vlastné výrobky a skúsenosti zo záhrady aj dielne. Objav inšpiráciu, naplánuj si projekt alebo nájdi niečo užitočné v bezplatnom bazári.</p>
-          <div class="hero-actions">
-            <a class="btn primary" href="#rychly-start">Vybrať si tému <span aria-hidden="true">↘</span></a>
-            <a class="btn ghost" href="blog.html">Čítať návody</a>
-            <a class="btn radar-hero-cta" href="radar.html"><span aria-hidden="true">✦</span> Novinka: Záhradný radar <span aria-hidden="true">↗</span></a>
-          </div>
-          <div class="hero-proof" aria-label="Charakter projektu">
-            <span><b>01</b> vlastné projekty</span>
-            <span><b>02</b> poctivé postupy</span>
-            <span><b>03</b> komunita dobrých nápadov</span>
-          </div>
-        </div>
-        <div class="hero-signature" aria-hidden="true">
-          <span>TVORÍM</span><span>SKÚŠAM</span><span>ZLEPŠUJEM</span>
-        </div>
-      </article>
-
-      <aside class="hero-side" aria-label="O projekte">
-        <div class="side-card side-card-editorial">
-          <div class="side-card-no">01</div>
-          <span class="label">PRÍBEH PROJEKTU</span>
-          <h2>Od prvého náčrtu až po hotovú vec.</h2>
-          <p>Fotky, postupy, chyby, zlepšenia aj to, čo by som nabudúce spravil inak.</p>
-          <a href="#projekty">Pozrieť projekty <span aria-hidden="true">↗</span></a>
-        </div>
-        <div class="side-card accent-card">
-          <div class="side-card-no">02</div>
-          <span class="label">KOMUNITA</span>
-          <h2>Dobré nápady nemusia zostať v jednej záhrade.</h2>
-          <p>Pošli vlastný výrobok alebo zlepšenie. Zverejní sa až po schválení.</p>
-          <a href="#posli">Pridať vlastný nápad <span aria-hidden="true">↗</span></a>
-        </div>
-        <div class="side-card compact">
-          <span class="status-pulse" aria-hidden="true"></span>
-          <p><strong>Nápady pre záhradu a dielňu.</strong> Projekt zostáva priestorom pre tvorenie, skúsenosti a inšpiráciu.</p>
-        </div>
+          <p class="eyebrow">Zo záhrady · December</p>
+          <h1 id="cms-hero-title" data-static-content>Záhrada po odmäku</h1>
+          <p>Keď ustúpi sneh, pozri sa, kde stojí voda a ktoré korene vytiahol mráz. Prejdi si záhradu za dvadsať minút.</p>
+          <div class="hero-actions"><a class="btn primary" href="/blog/zimny-audit-zahrady-po-odmaku/">Čo si všimnúť po odmäku →</a></div>
+        </div></article>
+      <aside class="editor-picks" aria-label="Ďalšie návody">
+        <a href="/blog/skuska-klicivosti-osiva-na-papieri/"><img src="/blog/skuska-klicivosti-osiva-na-papieri/foto.webp" width="960" height="640" alt=""><div><small>Pestovanie</small><h2>Vyklíčia ešte minuloročné semená?</h2><p>Stačí vlhký papier a malá vzorka z vrecka.</p></div></a>
+        <a href="/blog/chodnik-pre-furik-skuska-pred-dlazbou/"><img src="/blog/chodnik-pre-furik-skuska-pred-dlazbou/chodnik.webp" width="960" height="640" alt=""><div><small>Z dielne</small><h2>Vyskúšaj chodník pred položením obrubníkov</h2><p>Dve hadice a fúrik odhalia priúzku zákrutu.</p></div></a>
       </aside>
     </section>
 
@@ -202,19 +176,19 @@ body.home-page{background:#f8f7f2;color:#23372b}
     <section id="rychly-start" class="home-discovery container" aria-labelledby="discovery-title">
       <div class="home-discovery-shell">
         <div class="home-discovery-head">
-          <div><span class="kicker">RÝCHLY ŠTART</span><h2 id="discovery-title">Čo dnes potrebuješ v záhrade alebo dielni?</h2></div>
-          <p>Vyber si jednu zo šiestich hlavných oblastí alebo vyhľadaj konkrétny návod.</p>
+          <div><h2 id="discovery-title">Čomu sa chceš venovať?</h2></div>
+          <p></p>
         </div>
         <form class="home-search" action="/blog.html" method="get" role="search">
           <label for="home-search-query">Hľadať v článkoch a návodoch</label>
           <div><input id="home-search-query" name="q" type="search" placeholder="Napríklad hortenzie, trávnik, pergola…" autocomplete="off" required><button type="submit">Hľadať →</button></div>
         </form>
         <div class="pro-directory" style="margin:0;padding:0;border:0;background:transparent"><div class="pro-grid"><a class="pro-link" href="/temy/zahrada.html"><strong>Pestovanie</strong><small>Záhony, rastliny a starostlivosť</small><span>Otvoriť →</span></a><a class="pro-link" href="/kalendar.html"><strong>Kalendár prác</strong><small>Čo robiť počas roka</small><span>Otvoriť →</span></a><a class="pro-link" href="/dielna-s-napadom/"><strong>Dielňa</strong><small>Vlastné realizácie a návody</small><span>Otvoriť →</span></a><a class="pro-link" href="/fotogaleria/"><strong>Fotogaléria</strong><small>Inšpirácia z vlastnej tvorby</small><span>Otvoriť →</span></a><a class="pro-link" href="/pomocky.html"><strong>Kalkulačky</strong><small>Materiál a plánovanie</small><span>Otvoriť →</span></a><a class="pro-link" href="/bazar.html"><strong>Bazár</strong><small>Bezplatné inzeráty</small><span>Otvoriť →</span></a></div></div>
-        <div class="home-discovery-shortcuts"><span>Ďalšie možnosti:</span><a href="/radar.html">Záhradný radar</a><a href="/kalendar.html">Kalendár prác</a><a href="/temy/dom-a-zahrada.html">Dom a stavba</a><a href="/bazar.html">Bezplatný bazár</a><a href="/moja-zahrada.html">Moja záhrada</a></div>
+        
       </div>
     </section>
 
-    <section class="section container" aria-labelledby="fresh-guides" style="padding-block:32px"><span class="kicker">DECEMBER 2026 · NOVÉ NÁVODY</span><h2 id="fresh-guides" style="font:500 clamp(1.8rem,4vw,3rem)/1.15 Georgia,serif">Aj v zime záhrada žije.</h2><div class="pro-directory" style="margin:16px 0;padding:16px"><div class="pro-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))"><a class="pro-link" href="/blog/zimny-audit-zahrady-po-odmaku/"><strong>Záhrada po odmäku</strong><small>20-minútová kontrola vody, rastlín a opôr.</small><span>Čítať návod →</span></a><a class="pro-link" href="/blog/skuska-klicivosti-osiva-na-papieri/"><strong>Otestuj staré semená</strong><small>Zisti klíčivosť ešte pred nákupom nového osiva.</small><span>Čítať návod →</span></a><a class="pro-link" href="/kalendar.html"><strong>Naplánuj si záhradný rok</strong><small>Práce podľa mesiaca a miestnych podmienok.</small><span>Otvoriť kalendár →</span></a></div></div></section>
+
     <section class="radar-home-promo container" aria-labelledby="radar-home-title"><div><span class="kicker">NOVINKA · ZÁHRADNÝ RADAR</span><h2 id="radar-home-title">Čo sa deje v záhradách v tvojom okolí?</h2><p>Vyber okres, pozri si predpoveď a schválené fotografie od záhradkárov. Pridaj aj vlastné pozorovanie.</p><a href="/radar.html">Pozrieť záhradný radar →</a></div><span aria-hidden="true">✿</span></section>
 
     <section id="home-continue" class="home-continue container" aria-labelledby="home-continue-title" hidden>
