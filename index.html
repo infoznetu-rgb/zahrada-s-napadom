@@ -79,6 +79,14 @@
 @media(prefers-reduced-motion:no-preference){.home-page #obsah>section.cinema-enter{animation:cinema-arrive .85s cubic-bezier(.2,.7,.2,1) both}@keyframes cinema-arrive{from{transform:translateY(22px)}to{transform:translateY(0)}}}
 @media(prefers-reduced-motion:reduce){#cinema-progress{display:none}}
 </style>
+<style id="cinema-polish-v2">
+.home-page #obsah .atelier-feature{position:relative;overflow:hidden;isolation:isolate}
+.home-page #obsah .atelier-caption{backdrop-filter:none}
+.home-page #obsah>section[data-cinema-scene]::before{color:inherit;border-top:1px solid currentColor;padding-top:1rem}
+.home-page #obsah .atelier-feature:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.home-page #obsah .atelier-feature{transition:box-shadow .3s ease}.home-page #obsah .atelier-feature:hover{box-shadow:0 16px 40px #13291e33}}
+@media(max-width:700px){.home-page #mobile-nav a{min-height:44px}.home-page #obsah>section[data-cinema-scene]::before{letter-spacing:.15em}}
+</style>
 </head>
 <body class="home-page" data-seo-source="static">
   <a class="skip" href="#obsah">Preskočiť na obsah</a>
