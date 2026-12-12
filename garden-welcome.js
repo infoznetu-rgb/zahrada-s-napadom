@@ -8,7 +8,7 @@
     const dialog = document.createElement('dialog');
     dialog.className = 'garden-welcome';
     dialog.setAttribute('aria-label','Vitaj v Záhrade s nápadom');
-    dialog.innerHTML = '<img class="film-photo" src="/assets/posts/terasova-hojdacia-lavicka/hlavna.webp" alt=""><img class="film-photo film-next" src="/fotogaleria/foto/1000008547.webp" alt=""><div class="film-shade"></div><div class="film-copy"><small>OBJAVUJ · TVOR · PESTUJ</small><span><b>Záhrada</b></span><span><b>s nápadom.</b></span><p>Jozef Kameník</p></div><div class="film-progress"></div><button type="button" autofocus>Preskočiť</button>';
+    dialog.innerHTML = '<div class="film-gallery" aria-hidden="true"><figure class="film-panel"><img src="/fotogaleria/foto/1000008728.webp" alt=""></figure><figure class="film-panel"><img src="/fotogaleria/foto/1000008547.webp" alt=""></figure><figure class="film-panel"><img src="/fotogaleria/foto/1000013914.webp" alt=""></figure></div><div class="film-shade"></div><div class="film-copy"><small>OD NÁPADU K REALITE</small><span><b>Záhrada</b></span><span><b>s nápadom.</b></span><p>Jozef Kameník</p></div><div class="film-credit">Z VLASTNEJ DIELNE</div><div class="film-progress"></div><button type="button" autofocus>Preskočiť</button>';
     dialog.querySelectorAll('img').forEach(img => img.addEventListener('error', () => { img.style.display = 'none'; }, {once:true}));
     const before = document.activeElement;
     let closed = false;
@@ -24,7 +24,7 @@
     }
     dialog.querySelector('button').onclick = finish;
     dialog.addEventListener('cancel', e => { e.preventDefault(); finish(); });
-    const timer = setTimeout(finish, 9000);
+    const timer = setTimeout(finish, 10000);
     document.body.append(dialog);
     if (typeof dialog.showModal === 'function') dialog.showModal();
     else {
@@ -44,7 +44,7 @@
     if (document.visibilityState !== 'visible') return;
     document.removeEventListener('visibilitychange', startWhenVisible);
     play();
-    if (!explicitReplay) { try { localStorage.setItem('garden-welcome-seen-v10','1'); } catch(e) {} }
+    if (!explicitReplay) { try { localStorage.setItem('garden-welcome-seen-v11','1'); } catch(e) {} }
   }
   if (explicitReplay) {
     document.addEventListener('visibilitychange', startWhenVisible);
@@ -52,7 +52,7 @@
     return;
   }
   if (reduced.matches) return;
-  try { if (localStorage.getItem('garden-welcome-seen-v10')) return; } catch(e) {}
+  try { if (localStorage.getItem('garden-welcome-seen-v11')) return; } catch(e) {}
   const params = new URLSearchParams(location.search);
   const mobileHome = location.pathname.endsWith('/moja-zahrada.html');
   const appHome = mobileHome && (params.get('source') === 'pwa' ||
