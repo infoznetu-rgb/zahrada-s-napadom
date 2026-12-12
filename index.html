@@ -48,6 +48,22 @@
   <script src="home-engagement.js?v=2" defer></script>
 <style>#videa[hidden],[data-home-videos-link][hidden]{display:none!important}</style><meta name="twitter:title" content="Nápady do záhrady, návody a kalkulačky">
 <link rel="stylesheet" href="/atelier-intro.css?v=1">
+<style id="home-editorial-polish">
+.home-page .atelier-intro{margin-top:clamp(16px,3vw,40px);gap:clamp(16px,3vw,40px)}
+.home-page .atelier-story h1{font-size:clamp(2.6rem,5.6vw,5.5rem);line-height:1.04;letter-spacing:-.055em}
+.home-page .atelier-feature{border-radius:24px;overflow:hidden}
+.home-page .atelier-secondary{display:inline-flex;align-items:center;margin-top:12px;padding:12px 18px;border:1px solid currentColor;border-radius:12px;font-weight:700;text-decoration:none}
+.home-page .home-discovery-shell{border-radius:24px;padding:clamp(16px,3vw,32px)}
+.home-page .home-discovery-grid>a{border-radius:18px;min-width:0}
+.home-page .home-discovery-grid>a:focus-visible,.home-page .atelier-secondary:focus-visible{outline:3px solid #b77935;outline-offset:4px}
+.home-page .editorial-topics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-block:24px 36px}
+.home-page .editorial-topics a{display:flex;flex-direction:column;gap:7px;padding:20px;border:1px solid #dce5d8;border-radius:18px;background:#fff;color:#203e30;text-decoration:none;min-width:0}
+.home-page .editorial-topics small{color:#526457;font-size:.85rem}
+.home-page .editorial-topics strong{font-size:1.12rem}
+.home-page .editorial-topics a:hover{border-color:#52765a;background:#f5f8f2}
+@media(max-width:800px){.home-page .editorial-topics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.home-page .editorial-topics{grid-template-columns:1fr}}
+</style>
 </head>
 <body class="home-page" data-seo-source="static">
   <a class="skip" href="#obsah">Preskočiť na obsah</a>
@@ -102,9 +118,10 @@
     <section id="domov" class="atelier-intro container" aria-labelledby="atelier-title">
       <div class="atelier-story">
         <p class="atelier-byline">Z dielne Jozefa Kameníka</p>
-        <h1 id="atelier-title">Z mojej dielne<br><em>do záhrady.</em></h1>
-        <p class="atelier-lead">Ohýbam oceľ, pracujem s drevom a fotím, čo z nich vzniká. Nazri do dielne alebo si vyber návod pre vlastnú záhradu.</p>
+        <h1 id="atelier-title">Záhrada plná nápadov.<br><em>Vlastnými rukami.</em></h1>
+        <p class="atelier-lead">Pestuj, tvor a objavuj praktické riešenia pre svoju záhradu. Nájdeš tu záhradkárske návody, moje vlastné výrobky aj pomôcky pre domácich majstrov.</p>
         <a class="atelier-button" href="/dielna-s-napadom/">Vstúpiť do dielne <span aria-hidden="true">↗</span></a>
+        <a class="atelier-secondary" href="/blog.html">Objaviť záhradné návody →</a>
       </div>
       <a class="atelier-feature" href="/napady/terasova-hojdacia-lavicka/">
         <img src="/assets/posts/terasova-hojdacia-lavicka/hlavna.webp" width="1000" height="667" fetchpriority="high" alt="Ručne vyrobená oceľová hojdačka s drevenou lavičkou v záhrade">
@@ -131,6 +148,7 @@
       </div>
     </section>
 
+    <nav class="editorial-topics container" aria-label="Praktické záhradné sekcie"><a href="/kalendar.html"><strong>Čo robiť tento mesiac</strong><small>Sezónny kalendár prác</small></a><a href="/recepty.html"><strong>Zo záhrady na stôl</strong><small>Recepty a spracovanie úrody</small></a><a href="/fotogaleria/"><strong>Inšpirácia z praxe</strong><small>Fotografie vlastných realizácií</small></a><a href="/moja-zahrada.html"><strong>Moja záhrada</strong><small>Uložené návody a história</small></a></nav>
     <section class="radar-home-promo container" aria-labelledby="radar-home-title"><div><span class="kicker">NOVINKA · ZÁHRADNÝ RADAR</span><h2 id="radar-home-title">Čo sa deje v záhradách v tvojom okolí?</h2><p>Vyber okres, pozri si predpoveď a schválené fotografie od záhradkárov. Pridaj aj vlastné pozorovanie.</p><a href="/radar.html">Pozrieť záhradný radar →</a></div><span aria-hidden="true">✿</span></section>
 
     <section id="home-continue" class="home-continue container" aria-labelledby="home-continue-title" hidden>
