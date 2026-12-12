@@ -211,6 +211,13 @@ for path in (*unreviewed_blog_pages, *unreviewed_alias_pages):
     source = path.read_text(encoding="utf-8")
     path.write_text(mark_noindex(source), encoding="utf-8")
 
+# Every page that is hidden from search must also be absent from the sitemap.
+# This includes dynamically detected unreviewed articles and their legacy aliases,
+# not only the manually curated redirect/translation list.
+sitemap_hidden_routes = hidden_routes | {
+    page_route(path) for path in (*unreviewed_blog_pages, *unreviewed_alias_pages, *curated_noindex_pages)
+}
+
 # Remove links to redirected translations and reviewed low-value articles.
 # On the blog archive, remove complete cards so they are not left as empty text.
 def normalized_href(href: str) -> str:
@@ -256,7 +263,7 @@ if sitemap_path.is_file():
         global removed_sitemap_entries
         entry = match.group(0)
         loc = re.search(r"<loc>\s*https?://[^/]+([^<]*)</loc>", entry, re.IGNORECASE)
-        if loc and loc.group(1) in hidden_routes:
+        if loc and loc.group(1) in sitemap_hidden_routes:
             removed_sitemap_entries += 1
             return ""
         return entry
