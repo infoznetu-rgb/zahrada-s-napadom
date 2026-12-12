@@ -65,6 +65,7 @@
 @media(max-width:800px){.home-page .editorial-topics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.home-page .editorial-topics{grid-template-columns:1fr}}
 </style>
+<style id="garden-theme-style">html[data-garden-theme="dark"]{color-scheme:dark}html[data-garden-theme="dark"] body.home-page{background:#14231d;color:#e5eee5}html[data-garden-theme="dark"] .home-page :is(.site-header,.home-discovery-shell,.home-discovery-grid>a,.editorial-topics a,.season-card,.tool-card,.cms-post-card,.maker-more>a,.mobile-nav){background:#20352b;color:#e5eee5;border-color:#496455}html[data-garden-theme="dark"] .home-page :is(.home-discovery-shell,.editorial-topics,.season-card,.tool-card,.cms-post-card,.maker-more,.site-header) :is(h2,h3,p,small,strong,b,a,label){color:#e5eee5}html[data-garden-theme="dark"] .home-page .section-head :is(h2,p),html[data-garden-theme="dark"] .home-page .maker-head :is(h2,p){color:#e5eee5}#garden-theme-toggle{border:1px solid currentColor;border-radius:20px;padding:8px 12px;background:transparent;color:inherit;cursor:pointer;font:inherit;white-space:nowrap}#garden-theme-toggle:focus-visible{outline:3px solid #b77935;outline-offset:3px}</style><script>try{if(localStorage.getItem('garden-theme')==='dark')document.documentElement.dataset.gardenTheme='dark'}catch(e){}</script>
 </head>
 <body class="home-page" data-seo-source="static">
   <a class="skip" href="#obsah">Preskočiť na obsah</a>
@@ -91,7 +92,8 @@
         <a href="/pl/" lang="pl" aria-label="Poľská verzia">PL</a>
         <a class="nav-cta" href="#posli">Pošli svoj nápad</a>
       </nav>
-      <button class="menu" type="button" aria-expanded="false" aria-controls="mobile-nav">
+      <button type="button" id="garden-theme-toggle" aria-pressed="false" aria-label="Prepnúť tmavý režim">◐</button>
+<button class="menu" type="button" aria-expanded="false" aria-controls="mobile-nav">
         <span>Menu</span><span aria-hidden="true">☰</span>
       </button>
     </div>
@@ -426,6 +428,7 @@
     </div>
     <small id="cms-footer-copyright">© 2026 · Hobby projekt pre záhradu a dielňu</small>
   </footer>
-<script src="/garden-welcome.js?v=5"></script></body>
+<script src="/garden-welcome.js?v=5"></script><script>(function(){const b=document.getElementById('garden-theme-toggle');if(!b)return;const root=document.documentElement;function sync(){b.setAttribute('aria-pressed',String(root.dataset.gardenTheme==='dark'));b.title=root.dataset.gardenTheme==='dark'?'Svetlý režim':'Tmavý režim'}sync();b.addEventListener('click',function(){const dark=root.dataset.gardenTheme!=='dark';root.dataset.gardenTheme=dark?'dark':'light';try{localStorage.setItem('garden-theme',root.dataset.gardenTheme)}catch(e){}sync()})})();</script>
+</body>
 </html>
 
