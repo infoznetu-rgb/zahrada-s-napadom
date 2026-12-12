@@ -41,7 +41,7 @@ dialog.garden-welcome[open]{position:fixed;inset:0;display:grid;place-items:cent
 @media(prefers-reduced-motion:reduce){.garden-welcome[open],.garden-welcome .film-photo,.garden-welcome .film-copy b,.garden-welcome .film-copy small,.garden-welcome .film-copy p,.garden-welcome .film-progress{animation:none}.garden-welcome .film-next{display:none}}
 
 /* v11: photographic editorial, no enlargement or blur */
-.garden-welcome[open]{background:#101b16;animation:cinema-exit .4s 2.6s both}
+.garden-welcome[open]{background:#101b16;animation:cinema-exit .4s 3.6s both}
 .garden-welcome .film-gallery{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;background:#101b16;animation:gallery-enter 1s both}
 .garden-welcome .film-panel{position:relative;overflow:hidden;margin:0;min-width:0;min-height:0}
 .garden-welcome .film-panel img{width:100%;height:100%;object-fit:cover;display:block;animation:none;filter:none}
@@ -53,7 +53,7 @@ dialog.garden-welcome[open]{position:fixed;inset:0;display:grid;place-items:cent
 .garden-welcome .film-copy span:nth-of-type(2) b{animation-delay:.35s;color:#e3edcc}
 .garden-welcome .film-copy small{animation:editorial-rise .5s .1s both;letter-spacing:.24em}
 .garden-welcome .film-copy p{animation:editorial-rise .5s .55s both;letter-spacing:.08em}
-.garden-welcome .film-progress{animation-duration:3s;height:2px}
+.garden-welcome .film-progress{animation-duration:4s;height:2px}
 .garden-welcome .film-credit{position:absolute;bottom:22px;left:22px;color:#fff;font:500 11px system-ui;letter-spacing:.12em;text-shadow:0 1px 5px #000}
 @keyframes gallery-enter{from{opacity:0}to{opacity:1}}
 @keyframes panel-enter{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
