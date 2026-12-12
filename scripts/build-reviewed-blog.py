@@ -127,12 +127,7 @@ def build():
             existing.add(url)
         if additions:
             sitemap, count = re.subn(
-                r'\s*</urlset>\s*
-
-
-if __name__ == '__main__':
-    build()
-,
+                r'\s*</urlset>\s*$',
                 '\n' + '\n'.join(additions) + '\n</urlset>\n',
                 sitemap,
                 count=1,
