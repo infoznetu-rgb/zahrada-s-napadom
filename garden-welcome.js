@@ -46,6 +46,26 @@
     startWhenVisible();
     return;
   }
+  const params = new URLSearchParams(location.search);
+  const mobileHome = location.pathname.endsWith('/moja-zahrada.html');
+  const appHome = mobileHome && (params.get('source') === 'pwa' ||
+    matchMedia('(display-mode: standalone)').matches ||
+    matchMedia('(display-mode: window-controls-overlay)').matches || navigator.standalone === true);
+  if (appHome) {
+    let returning = document.hidden;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        returning = true;
+        document.querySelector('dialog.garden-welcome button')?.click();
+      } else if (returning) {
+        returning = false;
+        if (!reduced.matches && !location.hash) play();
+      }
+    });
+    const navigation = performance.getEntriesByType('navigation')[0];
+    if (!document.hidden && navigation?.type !== 'back_forward') play();
+    return;
+  }
   if (document.hidden) return;
   try {
     if (localStorage.getItem(key)) return;
