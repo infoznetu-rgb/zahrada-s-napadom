@@ -202,11 +202,11 @@ function renderFilters(){
 
   filters.innerHTML=allButton+categoryButtons;
 
-  filters.addEventListener("click",event=>{
+  filters.onclick=event=>{
     const button=event.target.closest("[data-blog-filter]");
     if(!button)return;
     setCategory(button.dataset.blogFilter);
-  });
+  };
 }
 
 function renderVisiblePosts(){
