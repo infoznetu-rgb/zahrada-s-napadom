@@ -104,6 +104,45 @@ def build():
     if count != 1:
         raise SystemExit('Could not locate the static blog archive')
     archive.write_text(source, encoding='utf-8')
+
+    # Keep the XML sitemap synchronized with the reviewed public archive.
+    sitemap_path = ROOT / 'sitemap.xml'
+    if sitemap_path.is_file():
+        sitemap = sitemap_path.read_text(encoding='utf-8')
+        existing = set(re.findall(r'<loc>\s*([^<]+?)\s*</loc>', sitemap, flags=re.I))
+        additions = []
+        for item in items:
+            url = ORIGIN + '/blog/' + item['slug'] + '/'
+            if url in existing:
+                continue
+            lastmod = str(item.get('published_at') or '')[:10] or '2026-01-01'
+            additions.append(
+                '  <url>\n'
+                f'    <loc>{escape(url)}</loc>\n'
+                f'    <lastmod>{escape(lastmod)}</lastmod>\n'
+                '    <changefreq>monthly</changefreq>\n'
+                '    <priority>0.7</priority>\n'
+                '  </url>'
+            )
+            existing.add(url)
+        if additions:
+            sitemap, count = re.subn(
+                r'\s*</urlset>\s*
+
+
+if __name__ == '__main__':
+    build()
+,
+                '\n' + '\n'.join(additions) + '\n</urlset>\n',
+                sitemap,
+                count=1,
+                flags=re.I,
+            )
+            if count != 1:
+                raise SystemExit('Could not locate sitemap closing tag')
+            sitemap_path.write_text(sitemap, encoding='utf-8')
+            print(f'Added {len(additions)} reviewed article URLs to sitemap')
+
     print(f'Reviewed archive: {len(items)} unique articles and static cards; synchronized {changed} article image and heading records')
 
 
