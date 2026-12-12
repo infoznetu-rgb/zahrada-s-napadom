@@ -44,7 +44,6 @@
     if (document.visibilityState !== 'visible') return;
     document.removeEventListener('visibilitychange', startWhenVisible);
     play();
-    if (!explicitReplay) { try { localStorage.setItem('garden-welcome-seen-v11','1'); } catch(e) {} }
   }
   if (explicitReplay) {
     document.addEventListener('visibilitychange', startWhenVisible);
@@ -52,7 +51,6 @@
     return;
   }
   if (reduced.matches) return;
-  try { if (localStorage.getItem('garden-welcome-seen-v11')) return; } catch(e) {}
   const params = new URLSearchParams(location.search);
   const mobileHome = location.pathname.endsWith('/moja-zahrada.html');
   const appHome = mobileHome && (params.get('source') === 'pwa' ||
