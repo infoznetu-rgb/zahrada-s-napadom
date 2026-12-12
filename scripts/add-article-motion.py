@@ -2,7 +2,7 @@
 from pathlib import Path
 import re
 
-script = '<script src="/article-motion.js?v=1" defer></script>'
+script = '<script src="/article-motion.js?v=2" defer></script>'
 sections = {"blog", "napady", "dielna-s-napadom", "recepty"}
 for path in Path(".").rglob("*.html"):
     parts = path.parts[1:] if path.parts[0] == "cs" else path.parts
