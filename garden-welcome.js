@@ -24,7 +24,7 @@
     }
     dialog.querySelector('button').onclick = finish;
     dialog.addEventListener('cancel', e => { e.preventDefault(); finish(); });
-    const timer = setTimeout(finish, 5500);
+    const timer = setTimeout(finish, 7000);
     document.body.append(dialog);
     if (typeof dialog.showModal === 'function') dialog.showModal();
     else {
