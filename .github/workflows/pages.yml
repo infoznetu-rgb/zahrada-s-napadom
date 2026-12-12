@@ -70,6 +70,9 @@ jobs:
           python3 generate-rss.py
           python3 scripts/optimize-homepage.py
 
+      - name: Add dimensional entrance to articles
+        run: python3 scripts/add-article-motion.py
+
       - name: Audit the final deployable content
         run: python3 scripts/verify-site-content.py
 
