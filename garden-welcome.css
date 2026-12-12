@@ -21,3 +21,21 @@ dialog.garden-welcome[open]{position:fixed;inset:0;display:grid;place-items:cent
 
 /* Mobile-first editorial title treatment */
 .garden-welcome .cinema-scene{background-image:linear-gradient(180deg,rgba(6,23,15,.22),rgba(6,23,15,.76)),url('/assets/hero-ziva-zahrada.png')}.garden-welcome .cinema-mist{opacity:.35;max-height:45%;pointer-events:none}.garden-welcome .cinema-title{position:relative;box-sizing:border-box;width:min(90%,680px);padding:clamp(24px,5vw,52px);background:linear-gradient(135deg,rgba(12,35,25,.94),rgba(12,35,25,.79));border:1px solid #e6d3a66b;border-radius:24px;box-shadow:0 24px 80px #071a1255;text-shadow:none}.garden-welcome .cinema-title small{display:block;color:#e8d5a5;letter-spacing:.16em;font-size:clamp(.65rem,2.7vw,.85rem)}.garden-welcome .cinema-title p{font-size:clamp(2.5rem,9vw,6rem);line-height:1.04;letter-spacing:-.035em;margin:16px 0 0;color:#fff8e9}.garden-welcome .cinema-title i{color:#d9e8a4}.garden-welcome .cinema-title:before{content:'';display:block;width:44px;height:2px;background:#d9bd7a;margin:0 auto 20px}.garden-welcome button{background:#10291e;color:#fff;border-color:#e8d5a5}.garden-welcome .greeting{max-width:90vw}.garden-welcome .gate svg{opacity:.24}@media(max-width:480px){.garden-welcome .cinema-title{padding:30px 12px;border-radius:18px}.garden-welcome .cinema-title p{font-size:clamp(2.3rem,10vw,3.2rem)}}
+
+/* Full-screen photographic intro */
+.garden-welcome[open]{background:#10291e;animation:cinema-exit .8s 8.2s both}
+.garden-welcome .film-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:film-pan 9s ease-out both}
+.garden-welcome .film-next{opacity:0;animation:film-cross 9s ease both}
+.garden-welcome .film-shade{position:absolute;inset:0;background:linear-gradient(180deg,#071b1640,#071b1666 45%,#071b1699);pointer-events:none}
+.garden-welcome .film-copy{position:relative;z-index:1;text-align:center;width:94%;color:white;text-shadow:0 2px 22px #000b;font-family:system-ui,sans-serif}
+.garden-welcome .film-copy span{display:block;overflow:hidden}
+.garden-welcome .film-copy b{display:block;font:700 clamp(2.8rem,9vw,7rem)/1.08 system-ui;letter-spacing:-.065em;animation:film-rise 1.4s .3s both}
+.garden-welcome .film-copy span:nth-of-type(2) b{color:#d9efb6;animation-delay:.65s}
+.garden-welcome .film-copy small{display:block;font:500 clamp(.7rem,2vw,1rem) system-ui;letter-spacing:.18em;margin:0 0 20px;animation:film-rise 1.4s both}
+.garden-welcome .film-copy p{font:400 1rem system-ui;letter-spacing:.12em;margin:24px 0 0;animation:film-rise 1.5s 1.2s both}
+.garden-welcome .film-progress{position:absolute;bottom:0;left:0;height:3px;background:#d9efb6;animation:film-progress 9s linear both}
+@keyframes film-pan{from{transform:scale(1.16)}to{transform:scale(1)}}
+@keyframes film-cross{0%,43%{opacity:0;transform:scale(1.13)}58%,100%{opacity:1;transform:scale(1)}}
+@keyframes film-rise{from{opacity:0;transform:translateY(35px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes film-progress{from{width:0}to{width:100%}}
+@media(prefers-reduced-motion:reduce){.garden-welcome[open],.garden-welcome .film-photo,.garden-welcome .film-copy b,.garden-welcome .film-copy small,.garden-welcome .film-copy p,.garden-welcome .film-progress{animation:none}.garden-welcome .film-next{display:none}}
