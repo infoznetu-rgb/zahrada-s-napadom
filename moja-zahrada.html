@@ -49,6 +49,8 @@
   <script src="moja-zahrada.js?v=fix20261002b" defer></script>
   <script src="radar-today.js?v=2" defer></script>
 
+<link rel="stylesheet" href="/atelier-intro.css?v=1">
+<style>.app-dashboard .app-atelier{background:transparent;padding:0}.app-dashboard .app-atelier .atelier-intro{width:100%;margin-inline:auto}</style>
 </head>
 <body class="app-dashboard-page">
   <header class="site-header app-dashboard-header">
@@ -99,16 +101,19 @@
 
   <main class="app-dashboard">
 
-    <section class="app-home-hero" aria-labelledby="app-home-title">
-      <img class="app-home-hero-photo" src="/assets/hero-ziva-zahrada.png" alt="Živá zelená záhrada plná nápadov" width="1491" height="1055" fetchpriority="high">
-      <div class="app-home-hero-shade"></div>
-      <div class="app-home-hero-copy">
-        <span class="app-home-eyebrow">ZÁHRADA S NÁPADOM</span>
-        <h1 id="app-home-title">Záhrada, dielňa a nápady, ktoré vznikajú pre radosť.</h1>
-        <p>Praktické pestovanie, vlastné projekty a inšpirácia pre každý deň.</p>
-        <a class="app-home-hero-link" href="/blog.html">Pozrieť návody <span aria-hidden="true">→</span></a>
+    <div class="home-page app-atelier"><section id="domov" class="atelier-intro container" aria-labelledby="atelier-title">
+      <div class="atelier-story">
+        <p class="atelier-byline">Z dielne Jozefa Kameníka</p>
+        <h1 id="atelier-title">Z mojej dielne<br><em>do záhrady.</em></h1>
+        <p class="atelier-lead">Ohýbam oceľ, pracujem s drevom a fotím, čo z nich vzniká. Nazri do dielne alebo si vyber návod pre vlastnú záhradu.</p>
+        <a class="atelier-button" href="/dielna-s-napadom/">Vstúpiť do dielne <span aria-hidden="true">↗</span></a>
       </div>
-    </section>
+      <a class="atelier-feature" href="/napady/terasova-hojdacia-lavicka/">
+        <img src="/assets/posts/terasova-hojdacia-lavicka/hlavna.webp" width="1000" height="667" fetchpriority="high" alt="Ručne vyrobená oceľová hojdačka s drevenou lavičkou v záhrade">
+        <span class="atelier-caption"><span><small>Projekt z dielne</small><strong>Hojdačka na terasu</strong></span><b aria-hidden="true">↗</b></span>
+      </a>
+      <nav class="atelier-links" aria-label="Objav Záhradu s nápadom"><a href="/fotogaleria/">Fotogaléria realizácií <span aria-hidden="true">↗</span></a><a href="/blog.html">Záhradné návody <span aria-hidden="true">↗</span></a><a href="/bazar.html">Bezplatný bazár <span aria-hidden="true">↗</span></a></nav>
+    </section></div>
     <nav class="app-quick-access" aria-label="Moje funkcie">
       <a href="#my-plan">Môj plán</a><a href="#ulozene">Uložené články</a><a href="#app-history">Nedávno čítané</a>
     </nav>
