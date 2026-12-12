@@ -43,6 +43,14 @@
   <script src="bazar.js?v=20261103.2" defer></script>
   <script src="zahrada.js?v=2" defer></script>
   <script src="app.js?v=fix20261002" defer></script>
+<style id="cinema-subpages-v1">
+main h1,main h2{text-wrap:balance;letter-spacing:-.025em}
+main .cinema-chapter{position:relative}
+main .cinema-chapter::before{content:attr(data-cinema-chapter);display:block;grid-column:1/-1;font-size:.68rem;font-weight:700;letter-spacing:.22em;opacity:.72;margin-bottom:1rem}
+main .cinema-chapter img{image-rendering:auto}
+main a:focus-visible,main button:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+@media(prefers-reduced-motion:no-preference){main .cinema-arrive{animation:cinema-sub-arrive .7s cubic-bezier(.2,.7,.2,1) both}@keyframes cinema-sub-arrive{from{transform:translateY(16px)}to{transform:translateY(0)}}}
+</style>
 </head>
 <body class="bazar-page">
   <a class="skip" href="#obsah">Preskočiť na obsah</a>
@@ -300,6 +308,7 @@
     <a class="footer-facebook-link footer-facebook-standalone" href="https://www.facebook.com/zahradasnapadom" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">f</span> Facebook Záhrada s nápadom</a>
     <small>Nekomerčný hobby projekt · 2026</small>
   </footer>
+<script id="cinema-subpages-motion-v1">(()=>{const scenes=[[".bazar-hero","01 / DRUHÝ ŽIVOT VECÍ"],["#kategorie","02 / OBJAVUJ"],["#inzeraty","03 / PONUKY KOMUNITY"]];const observer=!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver'in window?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('cinema-arrive');observer.unobserve(e.target)}},{threshold:.05}):null;for(const [selector,label] of scenes){const el=document.querySelector(selector);if(el){el.classList.add('cinema-chapter');el.dataset.cinemaChapter=label;observer?.observe(el)}}})();</script>
 </body>
 </html>
 
