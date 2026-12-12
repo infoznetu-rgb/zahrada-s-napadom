@@ -14,3 +14,5 @@ dialog.garden-welcome[open]{position:fixed;inset:0;display:grid;place-items:cent
 
 #prehrat-privitanie{display:inline-flex;align-items:center;margin:8px 0;padding:10px 15px;min-height:44px;border:1px solid #aebfa0;border-radius:26px;background:#224438;color:#fff4d8;font:600 .94rem system-ui;cursor:pointer}
 #prehrat-privitanie[hidden]{display:none}
+
+.garden-welcome .welcome-bloom{display:block;width:clamp(68px,12vw,130px);height:auto;margin:0 auto 12px;opacity:1;overflow:visible}.garden-welcome .bloom-petals{transform-origin:60px 60px;animation:bloom-grow 2s .3s cubic-bezier(.2,.8,.2,1) both}.garden-welcome .welcome-motto{display:block;max-width:32ch;margin:18px auto;color:#fff4d8;font:400 clamp(.95rem,2vw,1.3rem)/1.4 system-ui}@keyframes bloom-grow{from{transform:scale(.06) rotate(-35deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}@media(prefers-reduced-motion:reduce){.garden-welcome .bloom-petals{animation:none}}
