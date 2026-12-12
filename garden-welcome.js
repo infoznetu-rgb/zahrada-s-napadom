@@ -33,7 +33,20 @@
     window.addEventListener('pagehide', finish, {once:true});
   }
   replay.addEventListener('click', play);
-  if (reduced.matches || location.hash || document.hidden) return;
+  const explicitReplay = new URLSearchParams(location.search).get('privitanie') === '1' ||
+    location.hash === '#prehrat-privitanie';
+  if (!explicitReplay && (reduced.matches || location.hash)) return;
+  function startWhenVisible() {
+    if (document.visibilityState !== 'visible') return;
+    document.removeEventListener('visibilitychange', startWhenVisible);
+    play();
+  }
+  if (explicitReplay) {
+    document.addEventListener('visibilitychange', startWhenVisible);
+    startWhenVisible();
+    return;
+  }
+  if (document.hidden) return;
   try {
     if (localStorage.getItem(key)) return;
     localStorage.setItem(key, '1');
