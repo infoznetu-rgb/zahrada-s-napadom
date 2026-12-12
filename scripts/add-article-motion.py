@@ -7,14 +7,17 @@ sections = {"blog", "napady", "dielna-s-napadom", "recepty"}
 for path in Path(".").rglob("*.html"):
     parts = path.parts[1:] if path.parts[0] == "cs" else path.parts
     detail = len(parts) >= 3 and parts[0] in sections and parts[-1] == "index.html"
-    if not detail and parts != ("prispevok.html",):
+    if any(part.startswith(".") or part == "admin" for part in path.parts):
         continue
+    article = detail or parts == ("prispevok.html",)
     html = path.read_text(encoding="utf-8")
-    if script in html:
+    site_script = '<script src="/site-motion.js?v=1" defer></script>'
+    tags = site_script + (script if article and script not in html else '')
+    if site_script in html or '<body' not in html.lower():
         continue
-    updated, count = re.subn(r"</head\s*>", script + "</head>", html, count=1, flags=re.I)
+    updated, count = re.subn(r"</head\s*>", tags + "</head>", html, count=1, flags=re.I)
     if not count:
-        updated = html.replace("</body>", script + "</body>", 1)
+        updated = html.replace("</body>", tags + "</body>", 1)
     if updated == html:
-        updated = html + "\n" + script
+        updated = html + "\n" + tags
     path.write_text(updated, encoding="utf-8")
