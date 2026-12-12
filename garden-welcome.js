@@ -1,8 +1,7 @@
 (() => {
-  const key = 'zahrada-welcome-v1';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const replay = document.querySelector('#prehrat-privitanie');
-  if (!replay || !window.HTMLDialogElement?.prototype.showModal) return;
+  if (!replay) return;
   replay.hidden = false;
   function play() {
     if (document.querySelector('dialog.garden-welcome[open]')) return;
@@ -18,9 +17,9 @@
       if (closed) return;
       closed = true;
       clearTimeout(timer);
-      reduced.removeEventListener('change', finish);
+      reduced.removeEventListener?.('change', finish);
       window.removeEventListener('pagehide', finish);
-      dialog.close();
+      if (typeof dialog.close === 'function') dialog.close();
       dialog.remove();
       if (before instanceof HTMLElement && before !== document.body && before.isConnected) before.focus({preventScroll:true});
     }
@@ -28,14 +27,20 @@
     dialog.addEventListener('cancel', e => { e.preventDefault(); finish(); });
     const timer = setTimeout(finish, 7000);
     document.body.append(dialog);
-    dialog.showModal();
-    reduced.addEventListener('change', finish);
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else {
+      dialog.setAttribute('open', '');
+      dialog.setAttribute('role', 'dialog');
+      dialog.style.zIndex = '2147483647';
+      dialog.querySelector('button').focus();
+    }
+    reduced.addEventListener?.('change', finish);
     window.addEventListener('pagehide', finish, {once:true});
   }
   replay.addEventListener('click', play);
   const explicitReplay = new URLSearchParams(location.search).get('privitanie') === '1' ||
     location.hash === '#prehrat-privitanie';
-  if (!explicitReplay && (reduced.matches || location.hash)) return;
+  if (!explicitReplay && location.hash && location.hash !== '#domov') return;
   function startWhenVisible() {
     if (document.visibilityState !== 'visible') return;
     document.removeEventListener('visibilitychange', startWhenVisible);
@@ -59,17 +64,17 @@
         document.querySelector('dialog.garden-welcome button')?.click();
       } else if (returning) {
         returning = false;
-        if (!reduced.matches && !location.hash) play();
+        if (!location.hash || location.hash === '#domov') play();
       }
     });
     const navigation = performance.getEntriesByType('navigation')[0];
     if (!document.hidden && navigation?.type !== 'back_forward') play();
     return;
   }
-  if (document.hidden) return;
-  try {
-    if (localStorage.getItem(key)) return;
-    localStorage.setItem(key, '1');
-  } catch { return; }
-  play();
+  // Visiting from an article should return to the homepage without an interruption.
+  const navigation = performance.getEntriesByType('navigation')[0];
+  const internal = document.referrer && new URL(document.referrer).origin === location.origin;
+  if (navigation?.type === 'back_forward' || (internal && navigation?.type !== 'reload')) return;
+  document.addEventListener('visibilitychange', startWhenVisible);
+  startWhenVisible();
 })();
