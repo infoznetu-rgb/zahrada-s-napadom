@@ -11,6 +11,7 @@
     const leaves = '<path class="vine" d="M8 380 C110 320 22 230 114 173 S122 66 178 23 M74 247 C17 240 22 197 26 180 Q85 195 74 247 M114 173 Q108 107 64 102 Q58 156 114 173 M138 120 Q191 105 190 62 Q140 71 138 120 M163 54 Q133 49 130 24 Q160 23 163 54"/>';
     const ornament = '<svg aria-hidden="true" viewBox="0 0 210 400" preserveAspectRatio="xMidYMid meet">'+leaves+'</svg>';
     dialog.innerHTML = '<div class="gate left">'+ornament+'</div><div class="gate right">'+ornament+'</div><div class="greeting"><small>Jozef Kameník</small><p>Vitaj v záhrade<br><i>s nápadom.</i></p></div><button type="button" autofocus>Preskočiť</button>';
+    dialog.querySelector('.greeting').insertAdjacentHTML('afterbegin','<svg class="welcome-bloom" viewBox="0 0 120 120" aria-hidden="true"><g class="bloom-petals" fill="#d9e8a4">'+Array.from({length:8},(_,i)=>'<ellipse cx="60" cy="33" rx="12" ry="25" transform="rotate('+i*45+' 60 60)"/>').join('')+'</g><circle cx="60" cy="60" r="13" fill="#d9bd7a"/></svg>');dialog.querySelector('.greeting').insertAdjacentHTML('beforeend','<span class="welcome-motto">Každý veľký nápad začína malým semienkom.</span>');
     const before = document.activeElement;
     let closed = false;
     function finish() {
@@ -45,12 +46,15 @@
     if (document.visibilityState !== 'visible') return;
     document.removeEventListener('visibilitychange', startWhenVisible);
     play();
+    if (!explicitReplay) { try { localStorage.setItem('garden-welcome-seen-v6','1'); } catch(e) {} }
   }
   if (explicitReplay) {
     document.addEventListener('visibilitychange', startWhenVisible);
     startWhenVisible();
     return;
   }
+  if (reduced.matches) return;
+  try { if (localStorage.getItem('garden-welcome-seen-v6')) return; } catch(e) {}
   const params = new URLSearchParams(location.search);
   const mobileHome = location.pathname.endsWith('/moja-zahrada.html');
   const appHome = mobileHome && (params.get('source') === 'pwa' ||
