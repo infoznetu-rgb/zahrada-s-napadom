@@ -1,0 +1,34 @@
+(() => {
+  const key = 'zahrada-welcome-v1';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduced.matches || location.hash || document.hidden || !HTMLDialogElement.prototype.showModal) return;
+  try {
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, '1');
+  } catch { return; }
+  const dialog = document.createElement('dialog');
+  dialog.className = 'garden-welcome';
+  dialog.setAttribute('aria-label','Vitaj v Záhrade s nápadom');
+  const leaves = '<path class="vine" d="M8 380 C110 320 22 230 114 173 S122 66 178 23 M74 247 C17 240 22 197 26 180 Q85 195 74 247 M114 173 Q108 107 64 102 Q58 156 114 173 M138 120 Q191 105 190 62 Q140 71 138 120 M163 54 Q133 49 130 24 Q160 23 163 54"/>';
+  const ornament = '<svg aria-hidden="true" viewBox="0 0 210 400" preserveAspectRatio="xMidYMid meet">'+leaves+'</svg>';
+  dialog.innerHTML = '<div class="gate left">'+ornament+'</div><div class="gate right">'+ornament+'</div><div class="greeting"><small>Jozef Kameník</small><p>Vitaj v záhrade<br><i>s nápadom.</i></p></div><button type="button" autofocus>Preskočiť</button>';
+  const before = document.activeElement;
+  let closed = false;
+  function finish() {
+    if (closed) return;
+    closed = true;
+    clearTimeout(timer);
+    reduced.removeEventListener('change', finish);
+    window.removeEventListener('pagehide', finish);
+    dialog.close();
+    dialog.remove();
+    if (before instanceof HTMLElement && before !== document.body && before.isConnected) before.focus({preventScroll:true});
+  }
+  dialog.querySelector('button').onclick = finish;
+  dialog.addEventListener('cancel', e => { e.preventDefault(); finish(); });
+  const timer = setTimeout(finish, 2900);
+  document.body.append(dialog);
+  dialog.showModal();
+  reduced.addEventListener('change', finish);
+  window.addEventListener('pagehide', finish, {once:true});
+})();
