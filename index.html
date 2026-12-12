@@ -97,6 +97,18 @@
 .visual-stories-grid span{display:grid;gap:10px;padding:24px}.visual-stories-grid small{letter-spacing:.13em;color:#e5efcc}.visual-stories-grid strong{font-size:clamp(1.5rem,2.6vw,2.4rem);line-height:1.08}.visual-stories-grid b{font-size:.9rem}
 @media(max-width:720px){.visual-stories-grid{grid-template-columns:1fr}.visual-stories-grid>a{min-height:360px}}
 </style>
+<style id="visual-editorial-v2">
+.home-page #obsah .visual-stories{max-width:none;width:100%;padding:clamp(20px,5vw,80px);background:#142c24;color:#f6f3e8;box-sizing:border-box}
+.visual-stories .visual-stories-heading{max-width:900px;margin:0 auto 32px}.visual-stories .visual-stories-heading h2{font-family:Georgia,serif;font-weight:400;font-size:clamp(2.6rem,6vw,5.5rem);letter-spacing:-.045em}
+.visual-stories .visual-stories-grid{max-width:1440px;margin:auto;grid-template-columns:1.35fr 1fr;gap:12px}
+.visual-stories .visual-stories-grid>a{border-radius:0;min-height:320px}
+.visual-stories .visual-stories-grid>a:first-child{grid-row:span 2;min-height:650px}
+.visual-stories .visual-stories-grid span{padding:clamp(20px,3vw,42px)}
+.visual-stories .visual-stories-grid strong{font-family:Georgia,serif;font-weight:400}
+.visual-stories .visual-stories-grid>a:first-child strong{font-size:clamp(2rem,4vw,4rem)}
+.visual-stories .visual-stories-grid>a:focus-visible{outline:3px solid #e5efcc;outline-offset:3px}
+@media(max-width:720px){.visual-stories .visual-stories-grid{grid-template-columns:1fr}.visual-stories .visual-stories-grid>a:first-child{grid-row:auto;min-height:440px}.visual-stories .visual-stories-grid>a{min-height:340px}}
+</style>
 </head>
 <body class="home-page" data-seo-source="static">
   <a class="skip" href="#obsah">Preskočiť na obsah</a>
@@ -159,7 +171,7 @@
         <a class="atelier-guides" href="/blog.html">Čítať návody →</a>
       </div>
       <a class="atelier-feature" href="/napady/terasova-hojdacia-lavicka/">
-        <img src="/assets/posts/terasova-hojdacia-lavicka/hlavna.webp" width="1000" height="667" fetchpriority="high" alt="Ručne vyrobená oceľová hojdačka s drevenou lavičkou v záhrade">
+        <img src="/fotogaleria/foto/1000008728.webp" width="1004" height="1200" fetchpriority="high" alt="Ručne vyrobená oceľová hojdačka s drevenou lavičkou v záhrade">
         <span class="atelier-caption"><span><strong>Hojdačka na terasu</strong></span><b aria-hidden="true">↗</b></span>
       </a>
       <nav class="atelier-links" aria-label="Ďalšie možnosti"><a href="/dielna-s-napadom/#fotografie">Fotogaléria</a><a href="/bazar.html">Bazár</a><button id="prehrat-privitanie" type="button" hidden>↻ Privítanie</button></nav>
