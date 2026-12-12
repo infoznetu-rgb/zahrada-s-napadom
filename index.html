@@ -87,6 +87,16 @@
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.home-page #obsah .atelier-feature{transition:box-shadow .3s ease}.home-page #obsah .atelier-feature:hover{box-shadow:0 16px 40px #13291e33}}
 @media(max-width:700px){.home-page #mobile-nav a{min-height:44px}.home-page #obsah>section[data-cinema-scene]::before{letter-spacing:.15em}}
 </style>
+<style id="visual-stories-v1">
+.home-page #obsah .visual-stories{margin-block:clamp(28px,6vw,80px)}
+.visual-stories-heading{max-width:760px;margin-bottom:24px}.visual-stories-heading h2{font-size:clamp(2rem,5vw,4rem);line-height:1.05;margin:.35em 0}
+.visual-stories-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.visual-stories-grid>a{display:flex;position:relative;isolation:isolate;align-items:flex-end;min-height:clamp(320px,40vw,480px);overflow:hidden;border-radius:12px;background:#18392c;color:white;text-decoration:none}
+.visual-stories-grid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.visual-stories-grid>a::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 25%,#071b16ed 100%);z-index:-1}
+.visual-stories-grid span{display:grid;gap:10px;padding:24px}.visual-stories-grid small{letter-spacing:.13em;color:#e5efcc}.visual-stories-grid strong{font-size:clamp(1.5rem,2.6vw,2.4rem);line-height:1.08}.visual-stories-grid b{font-size:.9rem}
+@media(max-width:720px){.visual-stories-grid{grid-template-columns:1fr}.visual-stories-grid>a{min-height:360px}}
+</style>
 </head>
 <body class="home-page" data-seo-source="static">
   <a class="skip" href="#obsah">Preskočiť na obsah</a>
@@ -154,6 +164,13 @@
       </a>
       <nav class="atelier-links" aria-label="Ďalšie možnosti"><a href="/dielna-s-napadom/#fotografie">Fotogaléria</a><a href="/bazar.html">Bazár</a><button id="prehrat-privitanie" type="button" hidden>↻ Privítanie</button></nav>
     </section>
+    <section id="vizualne-pribehy" class="container visual-stories" aria-labelledby="visual-stories-title">
+<div class="visual-stories-heading"><span class="kicker">SKUTOČNÉ VÝROBKY · VLASTNÁ DIELŇA</span><h2 id="visual-stories-title">Od nápadu k skutočnosti.</h2><p>Objav, čo vzniká z dreva, ocele a chuti tvoriť.</p></div>
+<div class="visual-stories-grid">
+<a href="/fotogaleria/"><img src="/fotogaleria/foto/1000008547.webp" alt="Ručne vyrobené záhradné sedenie" loading="lazy" decoding="async"><span><small>01 / DREVO A OCEĽ</small><strong>Miesto pre spoločné chvíle</strong><b>Objaviť galériu →</b></span></a>
+<a href="/fotogaleria/"><img src="/fotogaleria/foto/1000015105.webp" alt="Kovová opora pre záhradné rastliny" loading="lazy" decoding="async"><span><small>02 / ZÁHRADA</small><strong>Opory s vlastným charakterom</strong><b>Pozrieť výrobky →</b></span></a>
+<a href="/fotogaleria/"><img src="/fotogaleria/foto/1000013914.webp" alt="Drevený domček a zastrešený koterec" loading="lazy" decoding="async"><span><small>03 / Z DIELNE</small><strong>Keď záleží na detailoch</strong><b>Preskúmať realizácie →</b></span></a>
+</div></section>
     <section id="rychly-start" class="home-discovery container" aria-labelledby="discovery-title">
       <div class="home-discovery-shell">
         <div class="home-discovery-head">
