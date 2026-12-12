@@ -8,7 +8,7 @@
     const dialog = document.createElement('dialog');
     dialog.className = 'garden-welcome';
     dialog.setAttribute('aria-label','Vitaj v Záhrade s nápadom');
-    dialog.innerHTML = '<div class="cinema-scene" aria-hidden="true"></div><div class="cinema-mist" aria-hidden="true"></div><div class="cinema-light" aria-hidden="true"></div><div class="greeting cinema-title"><small>Miesto, kde rastú nápady</small><p>Záhrada<br><i>s nápadom.</i></p></div><button type="button" autofocus>Preskočiť</button>';
+    dialog.innerHTML = '<div class="cinema-scene" aria-hidden="true"></div><div class="cinema-mist" aria-hidden="true"></div><div class="cinema-light" aria-hidden="true"></div><div class="greeting cinema-title"><small>Jozef Kameník</small><p>Záhrada<br><i>s nápadom.</i></p></div><button type="button" autofocus>Preskočiť</button>';
     const before = document.activeElement;
     let closed = false;
     function finish() {
