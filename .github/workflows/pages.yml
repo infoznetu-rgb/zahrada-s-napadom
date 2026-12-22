@@ -23,58 +23,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Build search-friendly calculator pages
+      - name: Build and verify public selection
         run: |
-          node scripts/test-bazar-content.cjs
-          node scripts/test-admin-recovery.cjs
-          node scripts/test-tool-examples.cjs
-          node scripts/build-tool-search.mjs
-
-      - name: Keep recipes paused during content review
-        run: python3 scripts/pause-adsense-sections.py
-
-      - name: Apply curated article illustrations and card covers
-        run: python3 scripts/build-article-covers.py
-
-      - name: Add article structured data to the reviewed blog shortlist
-        run: python3 scripts/build-curated-article-schema.py
-
-      - name: Add public information and privacy links to all public pages
-        run: node scripts/build-public-information.mjs
-
-      - name: Hide translations and unreviewed articles from search
-        run: python3 scripts/noindex-translations.py
-
-      - name: Apply descriptive titles to public pages
-        run: node scripts/build-page-titles.mjs
-
-      - name: Synchronize reviewed blog archive and image metadata
-        run: |
-          python3 -m pip install --quiet Pillow
-          python3 scripts/build-reviewed-blog.py
-
-      - name: Connect static articles and build complete search index
-        run: python3 scripts/build-search-index.py
-
-      - name: Verify public search pages and calculator links
-        run: |
-          python3 scripts/verify-public-search.py
-          python3 scripts/verify-article-images.py
-
-      - name: Bundle homepage styles and generate Facebook JPEGs
-        run: |
-          python3 scripts/generate-facebook-images.py
-          python3 generate-rss.py
-          python3 scripts/optimize-homepage.py
-
-      - name: Add motion to public pages and articles
-        run: python3 scripts/add-article-motion.py
-
-      - name: Audit the final deployable content
-        run: python3 scripts/verify-site-content.py
+          python3 -m pip install beautifulsoup4==4.13.5
+          python3 scripts/public-site.py
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -84,7 +37,7 @@ jobs:
       - name: Upload site
         uses: actions/upload-pages-artifact@v4
         with:
-          path: .
+          path: public
 
       - name: Wait for Pages artifact registration
         run: sleep 15
@@ -92,20 +45,3 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
-
-      - name: Notify search engines through IndexNow
-        env:
-          INDEXNOW_KEY: 2bfa5ccde4a6649e558bc73b00b03636
-        run: |
-          URLS=$(grep -oP '(?<=<loc>)[^<]+' sitemap.xml | jq -R . | jq -s .)
-          jq -n \
-            --arg host "zahradasnapadom.sk" \
-            --arg key "$INDEXNOW_KEY" \
-            --arg keyLocation "https://zahradasnapadom.sk/$INDEXNOW_KEY.txt" \
-            --argjson urlList "$URLS" \
-            '{host:$host,key:$key,keyLocation:$keyLocation,urlList:$urlList}' \
-            > indexnow-payload.json
-          curl --fail-with-body --retry 3 \
-            -H "Content-Type: application/json; charset=utf-8" \
-            --data-binary @indexnow-payload.json \
-            https://api.indexnow.org/indexnow

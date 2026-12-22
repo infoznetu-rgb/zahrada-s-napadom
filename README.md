@@ -1,11 +1,27 @@
 # Záhrada s nápadom
 
-Nekomerčný hobby projekt o záhrade, tvorení a nápadoch od ľudí pre ľudí.
+GitHub Pages nasadzuje iba priečinok `public/` vytvorený zo schváleného výberu.
+Pôvodné stránky v koreňovom priečinku a podpriečinkoch slúžia ako zdroje a archív.
+Nezverejňujte celý repozitár. Archív nie je súkromné úložisko.
+Pôvodný stav zachováva aj vetva `backup/pred-adsense-minimum-20261215`.
 
-## Audit verejného webu (2. 11. 2026)
+## Publikovanie
 
-Aktuálny katalóg obsahuje 387 kontrolovaných blogových článkov. Zostávajúcich 41 starších alebo zlúčených blogových adries presmeruje na existujúci obsah. Česká a poľská verzia, recepty a bazár zostávajú pozastavené podľa nastavenia nasadenia.
+Články vyberá zoznam `scripts/verejne-clanky.txt`. Projekty a stále stránky určuje
+`scripts/public-site.py`. Pridanie súboru alebo záznamu do databázy samo o sebe
+nič nezverejní. Staršie postupy pre RSS a obrázky sú odložené v `archive/`.
+Nasadenie po zmene vetvy main vytvorí sitemapu aj RSS z rovnakého výberu.
 
-Postup v `.github/workflows/pages.yml` zostaví verejný web, zosúladí archív s HTML článkov a overí sitemapu, lokálne zdroje, titulné obrázky, alternatívne texty, rozmery a metadáta. Aktuálny výsledok je v `data/site-audit.json`; samostatný záznam kontroly externých zdrojov v `data/external-link-audit.json` výslovne rozlišuje úspešné a nejednoznačné požiadavky.
+V čistom pracovnom priečinku s Pythonom 3.11 alebo novším spustite
 
-Tieto kontroly nie sú zárukou schválenia AdSense ani tvrdením o úplnom odbornom overení každej vety. Počet slov slúži iba ako interný signál na zachytenie prázdneho či nedokončeného návodu.
+```sh
+python3 -m pip install beautifulsoup4==4.13.5
+python3 scripts/public-site.py
+python3 -m http.server --directory public
+```
+
+Pred ďalším zostavením presuňte predošlý priečinok public mimo projektu.
+Pri zmene výberu aktualizujte aj referenčné kópie súborov sitemap.xml a rss.xml
+v koreni z výstupu v public. Kontroly pri zostavení preveria stránky, odkazy,
+lokálne obrázky, navigáciu, sitemapu a RSS. Fotografie umiestnené na Supabase
+ostávajú závislé od dostupnosti pôvodných verejných adries.
