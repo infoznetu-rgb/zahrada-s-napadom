@@ -23,5 +23,10 @@ python3 -m http.server --directory public
 Pred ďalším zostavením presuňte predošlý priečinok public mimo projektu.
 Pri zmene výberu aktualizujte aj referenčné kópie súborov sitemap.xml a rss.xml
 v koreni z výstupu v public. Kontroly pri zostavení preveria stránky, odkazy,
-lokálne obrázky, navigáciu, sitemapu a RSS. Fotografie umiestnené na Supabase
-ostávajú závislé od dostupnosti pôvodných verejných adries.
+lokálne obrázky, navigáciu, sitemapu, RSS, meta popisy, JSON-LD a zhodu účtu s ads.txt.
+
+Doplnenia návodov sú v scripts/prakticke-rady.json podľa názvu adresára článku.
+Článok o búrke má samostatný obsah v scripts/po-burke.html a informácie o
+súkromí sú v scripts/sukromie.html. Súbor scripts/fotografie.json mapuje staršie
+odkazy na schválené lokálne kópie z assets/dielna. Zostavenie nesťahuje obsah
+z databázy. Pri plánovanej zmene počtu stránok upravte aj kontrolu počtu v skripte.

@@ -1,4 +1,5 @@
 """Export only reviewed pages. Run from repository root with a fresh public/."""
+import json
 from html import escape
 from pathlib import Path
 from shutil import copyfile
@@ -32,6 +33,8 @@ FOOT = """
 <a href="/o-projekte.html">O projekte</a>
 <a href="/ochrana-sukromia.html">Ochrana súkromia</a></div>"""
 CSS = """
+.post-page img{max-width:100%;height:auto}
+.zn-foot a{overflow-wrap:anywhere}
 .zn-nav,.zn-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
 gap:12px 24px;padding:20px 4%;background:#faf8ef;color:#194832;font:600 16px/1.5 system-ui}
 .zn-nav a,.zn-foot a{display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none}
@@ -97,6 +100,78 @@ pages = {r: parse(Path(filename(r)).read_text()) for r in
          [SHOP, GALLERY, ABOUT, LEGAL, *PROJECTS, *articles]}
 
 
+photos = json.loads(Path('scripts/fotografie.json').read_text())
+tips = json.loads(Path('scripts/prakticke-rady.json').read_text())
+for doc in pages.values():
+    for attr in ('src', 'href', 'content'):
+        for node in doc.select(f'[{attr}]'):
+            if node[attr] in photos:
+                node[attr] = photos[node[attr]]
+
+# Project photographs used in related guides, with attribution to the full project.
+covers = {
+    'kedy-dat-oporu-k-hortenzii': (1, 'kovove-opory-pre-rastliny-01.webp', 'Opora s tromi obručami pri hortenzii'),
+    'opora-pre-pivonie-kedy-a-ako': (1, 'kovove-opory-pre-rastliny-02.webp', 'Voľne stojaca kruhová opora pred osadením'),
+    'opora-pre-hortenzie-a-pivonie-ako-vybrat-velkost': (2, 'opory-pre-hortenzie-a-pivonie-04.jpeg', 'Oceľová obruč medzi kvetmi hortenzií'),
+    'nater-kovu-v-exterieri': (2, 'opory-pre-hortenzie-a-pivonie-06.jpeg', 'Detail povrchu obruče a zakončenia tyče'),
+}
+for route in articles:
+    slug = route.split('/')[2]
+    doc = pages[route]
+    body = doc.select_one('.post-rich-text')
+    if slug == 'hortenzie-po-silnom-vetru':
+        sources = body.find('h2', string='Zdroje').find_next_sibling('ul').extract()
+        body.clear()
+        body.append(parse(Path('scripts/po-burke.html').read_text()))
+        body.append(parse('<h2>Zdroje</h2>'))
+        body.append(sources)
+        doc.h1.find_next_sibling('p').string = 'Ako rozlíšiť uvoľnené korene, naklonenú oporu a konáre ovisnuté pod váhou mokrých kvetov.'
+    else:
+        title, example = tips[slug]
+        body.h2.insert_before(parse(f'<h2>{escape(title)}</h2><p>{escape(example)}</p>'))
+    for line in doc.select('.post-meta-line'):
+        if ' · praktický obsah pre slovenské podmienky' in line.text:
+            line.string = line.text.split(' · ')[0]
+    figure = doc.figure
+    if slug == 'zahradna-lavicka-navrh':
+        figure.figcaption.clear()
+        figure.figcaption.append(parse('<a href="/napady/terasova-hojdacia-lavicka/">Hojdacia lavička z dielne</a> s čalúneným sedadlom.'))
+    if slug == 'zvaranie-domaca-dielna-priprava':
+        figure.figcaption.string = 'Ilustračný záber zvárania. Okolie pracoviska chráňte pred iskrami aj žiarením oblúka.'
+        body.append(parse('<section><h2>Ochrana zdravia pri zváraní</h2><p><a href="https://www.hse.gov.uk/welding/protect-your-workers/avoid-reduce-exposure.htm">HSE – ako obmedziť vystavenie zváraciemu dymu</a></p></section>'))
+    if slug in covers:
+        project, name, label = covers[slug]
+        figure.img['src'] = '/assets/dielna/' + name
+        figure.img['alt'] = label
+        for key in ('width', 'height'):
+            figure.img.attrs.pop(key, None)
+        if not figure.figcaption:
+            figure.append(doc.new_tag('figcaption'))
+        figure.figcaption.clear()
+        figure.figcaption.append(parse(f'{label}. <a href="{PROJECTS[project]}">Celý projekt z dielne</a>'))
+    elif '/ai-' in figure.img['src']:
+        if not figure.figcaption:
+            figure.append(doc.new_tag('figcaption'))
+        if 'AI' not in figure.figcaption.text:
+            figure.figcaption.append(' Ilustrácia vytvorená pomocou AI.')
+        figure.img['alt'] = 'Ilustrácia – ' + figure.img['alt']
+    for meta in doc.select('meta[property="og:image"],meta[name="twitter:image"]'):
+        meta['content'] = urljoin(HOST + route, figure.img['src'])
+    for heading in body.select('h2'):
+        if heading.text.strip() in ('Praktický záver', 'Záver'):
+            paragraph = heading.find_next_sibling()
+            if paragraph and paragraph.name == 'p' and not paragraph.a:
+                paragraph.decompose()
+                heading.decompose()
+
+for i, anchor in enumerate(pages[PROJECTS[2]].select('main a[href^="/assets/dielna/"]')):
+    anchor['class'] = ['gallery-open']
+    anchor['data-gallery-index'] = str(i)
+for button in pages[GALLERY].select('.filters button'):
+    if button.text != 'Všetko' and not pages[GALLERY].find(attrs={'data-group': button.text}):
+        button.decompose()
+
+
 def cards(routes):
     result = '<div class="zn-list">'
     for route in routes:
@@ -132,11 +207,8 @@ for heading in about.select('h2'):
     if heading.text.strip() in ('Čo tu nájdeš', 'Komunita a bazár'):
         heading.find_next_sibling('p').decompose()
         heading.decompose()
-pages[LEGAL].h1.insert_after(parse('''<p><strong>Aktuálna verzia webu</strong>
-Zverejňujem vlastné projekty, fotografie a články. Kontakt je možný e-mailom.
-Bazár, účty, komunitné formuláre, počítadlo a reklamy sú pozastavené.
-Nižšie uvedené informácie o týchto funkciách sa týkajú predchádzajúceho spracúvania
-alebo ich prípadného obnovenia.</p>'''))
+pages[LEGAL].main.clear()
+pages[LEGAL].main.append(parse(Path('scripts/sukromie.html').read_text()))
 
 for route, doc in pages.items():
     for tag in doc.select('header.site-header, footer, .project-contact-box, .related-links, '
@@ -173,7 +245,9 @@ for route, doc in pages.items():
         if route == GALLERY and script.get('src') == 'galeria.js':
             script.string = Path('fotogaleria/galeria.js').read_text().split('async function loadProjects')[0]
             del script['src']
-        elif 'const btn=e.target.closest(".gallery-open")' not in script.text:
+        elif 'const btn=e.target.closest(".gallery-open")' in script.text:
+            script.string = script.text.replace('if(!btn)return;', 'if(!btn||e.ctrlKey||e.metaKey)return;e.preventDefault();')
+        else:
             script.decompose()
     if route == SHOP:
         for tag in doc.select('dialog'):
@@ -181,6 +255,34 @@ for route, doc in pages.items():
     doc.main.insert_before(parse(NAV))
     doc.main.insert_after(parse(FOOT))
     doc.title.insert_after(parse(f'<style>{CSS}</style><link rel="canonical" href="{HOST}{route}">'))
+    if route == '/404.html':
+        doc.title.insert_after(parse('<meta name="robots" content="noindex">'))
+    else:
+        if route in ('/', BLOG):
+            summary = ('Jozef Kameník predstavuje vlastné záhradné hojdačky, lavičky a oceľové opory. Pozrite si fotografie z dielne, rozmery a postupy výroby.'
+                       if route == '/' else 'Praktické návody na prácu s drevom a kovom, zariadenie dielne, pestovanie hortenzií a pivónií aj výber opôr pre rastliny.')
+            doc.title.insert_after(parse(f'<meta name="description" content="{summary}">'))
+        for meta in doc.select('meta[property="og:image"],meta[name="twitter:image"]'):
+            meta['content'] = urljoin(HOST + route, meta['content'])
+        description = doc.select_one('meta[name=description]')['content']
+        doc.title.insert_after(parse(f'<meta property="og:url" content="{HOST}{route}">'
+                              '<link rel="alternate" type="application/rss+xml" href="/rss.xml" title="Záhrada s nápadom">'))
+        for meta in doc.select('meta[property="og:description"], meta[name="twitter:description"]'):
+            meta['content'] = description
+        kind = {ABOUT: 'AboutPage', SHOP: 'CollectionPage', BLOG: 'CollectionPage', GALLERY: 'ImageGallery'}
+        data = {'@context': 'https://schema.org', '@type': kind.get(route, 'WebPage'),
+                'name': doc.h1.get_text(' ', strip=True), 'url': HOST + route,
+                'inLanguage': 'sk', 'description': description}
+        if route in articles + PROJECTS:
+            data.update({'@type': 'BlogPosting', 'headline': data['name'],
+                         'mainEntityOfPage': HOST + route,
+                         'image': urljoin(HOST + route, doc.main.img['src']),
+                         'author': {'@type': 'Person' if route in PROJECTS else 'Organization',
+                                    'name': 'Jozef Kameník' if route in PROJECTS else 'Záhrada s nápadom',
+                                    'url': HOST + ABOUT}})
+        schema = doc.new_tag('script', type='application/ld+json')
+        schema.string = json.dumps(data, ensure_ascii=False).replace('<', r'\u003c')
+        doc.title.insert_after(schema)
     for tag in doc.select('[onerror]'):
         del tag['onerror']
     for tag in doc.select('a[href]'):
@@ -217,6 +319,7 @@ ET.SubElement(channel, 'link').text = HOST + '/'
 ET.SubElement(channel, 'description').text = 'Vlastná výroba a praktické články'
 for route in PROJECTS + articles:
     item = ET.SubElement(channel, 'item')
+    ET.SubElement(item, 'description').text = pages[route].select_one('meta[name=description]')['content']
     ET.SubElement(item, 'title').text = pages[route].h1.get_text(' ', strip=True)
     ET.SubElement(item, 'link').text = ET.SubElement(item, 'guid').text = HOST + route
 ET.indent(rss)
@@ -227,7 +330,10 @@ print(len(sitemap), 'public URLs')
 expected = {filename(r) for r in pages}
 actual = {str(f.relative_to(OUT)) for f in OUT.rglob('*.html')}
 assert actual == expected
-assert len(set(articles)) == len(articles)
+assert len(set(articles)) == len(articles) == 35 and len(sitemap) == 45
+assert len({pages[r].select_one('meta[name=description]')['content'] for r in pages if r != '/404.html'}) == 45
+publisher = pages['/'].select_one('meta[name=google-adsense-account]')['content']
+assert Path('ads.txt').read_text().strip() == f'google.com, {publisher.removeprefix("ca-")}, DIRECT, f08c47fec0942fa0'
 assert {n.text for n in ET.parse(OUT / 'sitemap.xml').iterfind('.//{*}loc')} == {
     HOST + r for r in pages if r != '/404.html'
 }
@@ -239,6 +345,9 @@ for route in pages:
     assert result.select_one('link[rel=canonical]')['href'] == HOST + route
     assert len(result.select('h1')) == 1 and result.select_one('#kontakt'), route
     assert not result.select('script[src], iframe, form:not([method=dialog])'), route
+    assert not result.select('img[src^="http"]:not([src^="https://zahradasnapadom.sk/"])'), route
+    if route != '/404.html':
+        assert json.loads(result.select_one('script[type="application/ld+json"]').string)['url'] == HOST + route
     for script in result.select('script'):
         assert 'fetch(' not in script.text and 'supabase' not in script.text
     for anchor in result.select('a[href]'):
