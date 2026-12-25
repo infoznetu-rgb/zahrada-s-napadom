@@ -1,0 +1,32 @@
+name: Verify isolated administration
+on:
+  pull_request:
+    paths:
+      - 'admin/**'
+      - 'scripts/public-site.py'
+      - 'scripts/test-admin-recovery.cjs'
+      - '.github/workflows/verify-admin.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          python3 -m pip install beautifulsoup4==4.13.5
+          node --check admin/admin.js
+          node --check admin/admin-pwa.js
+          node --check admin/admin-sw.js
+          node scripts/test-admin-recovery.cjs
+          python3 scripts/public-site.py
+      - name: Confirm public output did not change from base
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mv public /tmp/new-public
+          git show "$BASE_SHA:scripts/public-site.py" > /tmp/previous-public-site.py
+          python3 /tmp/previous-public-site.py
+          diff -qr --exclude=admin public /tmp/new-public
