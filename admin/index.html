@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: blob:; connect-src 'self' https://bkyappgttwjxakkwycub.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="theme-color" content="#101b14">
   <meta name="application-name" content="ZÁHRADA ADMIN">
@@ -15,15 +16,12 @@
   <link rel="alternate icon" href="admin-icon.svg?v=2">
   <link rel="manifest" href="admin.webmanifest?v=2">
   <title>ZÁHRADA ADMIN | Správa webu</title>
-  <link rel="stylesheet" href="admin.css?v=17"><link rel="stylesheet" href="radar-admin.css?v=1"><link rel="stylesheet" href="opory-interest-admin.css?v=1">
+  <link rel="stylesheet" href="admin.css?v=18"><link rel="stylesheet" href="radar-admin.css?v=1"><link rel="stylesheet" href="opory-interest-admin.css?v=1">
   <link rel="stylesheet" href="bazar.css?v=2"><link rel="stylesheet" href="community-submissions-admin.css?v=1">
   <link rel="stylesheet" href="bazar-import.css?v=2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" integrity="sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz" crossorigin="anonymous" defer></script>
-  <script src="admin.js?v=20261105-thumbnail-fix" defer></script>
-  <script src="bazar.js?v=20261103" defer></script>
-  <script src="bazar-import.js?v=20261103" defer></script>
-  <script src="admin-pwa.js?v=7" defer></script>
+  <script src="admin.js?v=20261226" defer></script>
+  <script src="admin-pwa.js?v=20261226" defer></script>
 </head>
 <body>
   <main>
@@ -32,7 +30,7 @@
         <a class="admin-brand" href="../index.html"><img class="admin-logo" src="../brand-mark.svg?v=1" alt="" aria-hidden="true"><b>Záhrada s nápadom</b></a>
         <p class="eyebrow">ZÁHRADA ADMIN · SÚKROMNÁ SPRÁVA WEBU</p>
         <h1>Prihlásenie</h1>
-        <p class="muted">Táto časť je určená iba pre správcu stránky.</p>
+        <p class="muted">Prihlás sa svojím pôvodným správcovským účtom.</p><noscript><p class="message error">Na prihlásenie musí byť zapnutý JavaScript.</p></noscript>
 
         <form id="login-form" class="stack">
           <label>E-mail<input id="login-email" type="email" autocomplete="username" required></label>
@@ -63,19 +61,19 @@
         <nav>
           <button class="nav-btn active" data-view="dashboard">Prehľad</button>
           <button class="nav-btn" data-view="analytics">Štatistiky</button>
-          <button class="nav-btn" data-view="radar">🌿 Záhradný radar</button>
-          <button class="nav-btn" data-view="opory-interest">🌸 Záujem o opory <span id="opory-nav-count" hidden></span></button>
+          <button hidden class="nav-btn" data-view="radar">🌿 Záhradný radar</button>
+          <button hidden class="nav-btn" data-view="opory-interest">🌸 Záujem o opory <span id="opory-nav-count" hidden></span></button>
           <button class="nav-btn" data-view="posts">Príspevky</button>
           <button class="nav-btn" data-view="editor" data-new-post="1">+ Nový príspevok</button>
-          <button class="nav-btn" data-view="videos">Videá</button>
+          <button hidden class="nav-btn" data-view="videos">Videá</button>
           <button class="nav-btn" data-view="gallery">Galéria</button>
-          <button class="nav-btn" data-view="comments">Komentáre</button>
-          <button class="nav-btn" data-view="community-submissions">💡 Nápady komunity <span id="community-submissions-nav-count" hidden></span></button>
-          <button class="nav-btn" data-view="contest">🎁 Súťaž</button>
-          <button class="nav-btn" data-view="settings">Upraviť stránku</button>
+          <button hidden class="nav-btn" data-view="comments">Komentáre</button>
+          <button hidden class="nav-btn" data-view="community-submissions">💡 Nápady komunity <span id="community-submissions-nav-count" hidden></span></button>
+          <button hidden class="nav-btn" data-view="contest">🎁 Súťaž</button>
+          <button hidden class="nav-btn" data-view="settings">Upraviť stránku</button>
           <button class="nav-btn" data-view="media">Médiá</button>
-          <button class="nav-btn" data-view="bazar">Bazár</button>
-          <button class="nav-btn" data-view="bazar" data-scroll-target="bazar-import-panel">⬆ Import Excelu</button>
+          <button hidden class="nav-btn" data-view="bazar">Bazár</button>
+          <button hidden class="nav-btn" data-view="bazar" data-scroll-target="bazar-import-panel">⬆ Import Excelu</button>
         </nav>
         <div class="sidebar-bottom">
           <a href="../index.html" target="_blank" rel="noopener">Otvoriť web ↗</a>
@@ -92,27 +90,28 @@
         </header>
 
         <section id="view-dashboard" class="view active">
+          <div class="admin-review-notice" role="note"><strong>Verejný web je chránený počas kontroly AdSense.</strong><p>Tu môžeš pripravovať koncepty a fotografie. Uloženie do databázy nemení živý web. Na verejnom webe ostáva iba skontrolovaný výber.</p><a href="/" target="_blank" rel="noopener">Otvoriť verejný web ↗</a></div>
           <div class="view-head"><div><p class="eyebrow">PREHĽAD</p><h2>Tvoj web na jednom mieste</h2></div><button class="btn primary" data-new-post="1">+ Nový príspevok</button></div>
           <div class="stats">
-            <article><span>Publikované</span><strong id="stat-published">0</strong></article>
-            <article><span>Koncepty</span><strong id="stat-drafts">0</strong></article>
-            <article><span>Spolu</span><strong id="stat-total">0</strong></article>
+            <article><span>Na verejnom webe</span><strong id="stat-published">–</strong></article>
+            <article><span>Koncepty v databáze</span><strong id="stat-drafts">–</strong></article>
+            <article><span>Záznamy spolu</span><strong id="stat-total">–</strong></article>
           </div>
-          <div class="panel" style="margin-bottom:22px">
+          <div class="panel" style="margin-bottom:22px" hidden>
             <div class="panel-head">
               <div><h3 style="margin-bottom:5px">Import inzerátov z Excelu</h3><span class="muted">Nahraj nový .xlsx súbor priamo do bazára.</span></div>
               <button class="btn primary" type="button" data-view="bazar" data-scroll-target="bazar-import-panel">Otvoriť import</button>
             </div>
           </div>
           <div class="panel">
-            <div class="panel-head"><h3>Posledné príspevky</h3><button class="text-btn" data-view="posts">Zobraziť všetky</button></div>
+            <div class="panel-head"><h3>Príspevky a stránky</h3><button class="text-btn" data-view="posts">Zobraziť všetky</button></div>
             <div id="recent-posts" class="post-list"></div>
           </div>
         </section>
 
         <section id="view-analytics" class="view">
           <div class="view-head">
-            <div><p class="eyebrow">ŠTATISTIKY</p><h2>Návštevnosť a sledovanosť</h2></div>
+            <div><p class="eyebrow">ŠTATISTIKY</p><h2>Návštevnosť – historické údaje</h2><p class="muted">Aktuálne verejné stránky nepoužívajú pôvodný merač návštevnosti.</p></div>
             <div class="analytics-range">
               <label>Obdobie
                 <select id="analytics-days">
@@ -186,8 +185,8 @@
             <div class="toolbar" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
 <input id="post-search" type="search" placeholder="Hľadať názov, kategóriu alebo adresu…" aria-label="Vyhľadať článok" style="flex:2 1 220px;min-width:170px">
 <select id="post-category-filter" aria-label="Kategória"><option value="all">Všetky kategórie</option></select>
-<select id="post-type-filter" aria-label="Typ obsahu"><option value="all">Všetky typy</option><option value="blog">Blogové články</option><option value="project">Projekty z dielne</option><option value="static">Statické SEO články</option></select>
-<select id="post-filter" aria-label="Stav"><option value="all">Všetky stavy</option><option value="published">Publikované</option><option value="draft">Koncepty</option></select>
+<select id="post-type-filter" aria-label="Typ obsahu"><option value="all">Všetky typy</option><option value="blog">Blogové články</option><option value="project">Projekty z dielne</option><option value="static">Obsah verejného webu</option></select>
+<select id="post-filter" aria-label="Stav"><option value="all">Všetky stavy</option><option value="public">Na verejnom webe</option><option value="draft">Koncepty</option><option value="legacy">Staršie záznamy databázy</option></select>
 <select id="post-sort" aria-label="Zoradenie"><option value="newest">Najnovšie prvé</option><option value="oldest">Najstaršie prvé</option><option value="title">Podľa názvu A–Z</option></select>
 </div><p id="posts-count" class="muted" aria-live="polite"></p>
 <div id="posts-list" class="post-list"></div>
@@ -240,7 +239,7 @@
 
             <aside class="editor-side">
               <div class="panel">
-                <h3>Hlavná fotografia</h3>
+                <h3>Hlavná fotografia</h3><p class="muted">Nahraté médiá sú v pôvodnom verejnom úložisku. Nenahrávaj súkromné ani citlivé fotografie.</p>
                 <div id="cover-preview" class="cover-preview"><span>Zatiaľ bez fotografie</span></div>
                 <input id="post-cover-url" type="hidden">
                 <label class="upload-btn">Vybrať fotografiu<input id="post-cover-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
@@ -260,9 +259,10 @@
               </div>
 
               <div class="panel publish-box">
+                <p class="muted">Koncepty sa ukladajú do pôvodnej databázy. Priame publikovanie je pozastavené, aby sa zachoval obsah kontrolovaný AdSense.</p>
                 <div class="status-line"><span>Stav</span><strong id="current-status">Koncept</strong></div>
-                <button id="save-draft-btn" class="btn ghost full" type="button">Uložiť koncept</button>
-                <button id="publish-btn" class="btn primary full" type="button">Publikovať</button>
+                <button id="save-draft-btn" class="btn primary full" type="button">Uložiť koncept</button>
+                <button id="publish-btn" class="btn primary full" type="button" disabled hidden>Publikovanie pozastavené</button>
                 <button id="delete-post-btn" class="danger-btn" type="button" hidden>Vymazať príspevok</button>
               </div>
             </aside>
@@ -451,10 +451,10 @@
           </div>
         </section>
 
-        <section id="view-gallery" class="view"><form id="workshop-project" class="panel editor-main"><h2>Pridať výrobok do fotogalérie dielne</h2><label>Názov výrobku<input required name="title" maxlength="150"></label><label>Kategória<select name="group"><option>Hojdacie lavičky</option><option>Stoly a lavice</option><option>Opory</option><option>Voliéry a koterce</option><option>Doplnky</option><option>Ďalšie výrobky</option></select></label><label>Popis<textarea required name="caption" rows="3"></textarea></label><label>Fotografie (prvá bude titulná)<input required type="file" name="photos" multiple accept="image/jpeg,image/png,image/webp"></label><button class="btn primary">Zverejniť výrobok</button><output aria-live="polite"></output><a href="/fotogaleria/">Otvoriť fotogalériu dielne</a></form>
+        <section id="view-gallery" class="view"><form id="workshop-project" class="panel editor-main" hidden><h2>Pridať výrobok do fotogalérie dielne</h2><label>Názov výrobku<input required name="title" maxlength="150"></label><label>Kategória<select name="group"><option>Hojdacie lavičky</option><option>Stoly a lavice</option><option>Opory</option><option>Voliéry a koterce</option><option>Doplnky</option><option>Ďalšie výrobky</option></select></label><label>Popis<textarea required name="caption" rows="3"></textarea></label><label>Fotografie (prvá bude titulná)<input required type="file" name="photos" multiple accept="image/jpeg,image/png,image/webp"></label><button class="btn primary">Zverejniť výrobok</button><output aria-live="polite"></output><a href="/fotogaleria/">Otvoriť fotogalériu dielne</a></form>
           <div class="view-head">
-            <div><p class="eyebrow">GALÉRIA</p><h2>Fotogaléria v Nápadoch</h2></div>
-            <a class="btn ghost" href="../index.html#projekty" target="_blank" rel="noopener">Pozrieť Nápady ↗</a>
+            <div><p class="eyebrow">GALÉRIA</p><h2>Príprava fotogalérie</h2><p class="muted">Fotografie a popisy uložené tu nemenia verejnú fotogalériu. Použi len fotografie určené na zverejnenie.</p></div>
+            <a class="btn ghost" href="/fotogaleria/" target="_blank" rel="noopener">Verejná fotogaléria ↗</a>
           </div>
           <div class="panel editor-main">
             <div class="two-cols">
@@ -570,5 +570,5 @@
       </div>
     </section>
   </main>
-<script src="workshop-project.js" defer></script></body>
+</body>
 </html>

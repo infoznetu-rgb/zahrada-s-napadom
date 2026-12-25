@@ -1,5 +1,6 @@
 const SUPABASE_URL="https://bkyappgttwjxakkwycub.supabase.co";
 const SUPABASE_KEY="sb_publishable_xgl_GnkeKPFDCtyr1RtnnA_f6aaPdS4";
+if(!window.supabase){document.querySelector("#auth-message").textContent="Prihlasovaciu službu sa nepodarilo načítať. Skontroluj internet a obnov stránku.";throw new Error("Supabase SDK unavailable");}
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let posts=[];
@@ -47,10 +48,13 @@ function showPasswordRecovery(){
 }
 async function checkAdmin(){
   if(recoveringPassword){showPasswordRecovery();return}
-  const {data:{session}}=await db.auth.getSession();
+  let session;
+  try {const result=await db.auth.getSession();if(result.error)throw result.error;session=result.data.session;}catch{showAuth();setMessage(authMessage,"Nepodarilo sa overiť pripojenie. Skús znova.","error");return}
   if(!session){showAuth();return}
-  const {data,error}=await db.from("zahrada_admins").select("user_id").eq("user_id",session.user.id).maybeSingle();
-  if(error||!data){await db.auth.signOut();showAuth();setMessage(authMessage,"Tento účet nemá oprávnenie správcu.","error");return}
+  let role;
+  try{role=await db.from("zahrada_admins").select("user_id").eq("user_id",session.user.id).maybeSingle();}catch{showAuth();setMessage(authMessage,"Správcovskú rolu sa nepodarilo overiť. Skús znova.","error");return}
+  if(role.error){showAuth();setMessage(authMessage,"Správcovskú rolu sa nepodarilo overiť. Skús znova.","error");return}
+  if(!role.data){await db.auth.signOut();showAuth();setMessage(authMessage,"Tento účet nemá oprávnenie správcu.","error");return}
   try{localStorage.setItem("zahrada-analytics-owner-v1","1")}catch(e){}
   showApp(session.user);
   await loadAll();
@@ -60,9 +64,9 @@ function showApp(user){authScreen.hidden=true;app.hidden=false;$("#admin-email")
 
 $("#login-form").addEventListener("submit",async(e)=>{
   e.preventDefault();setMessage(authMessage,"Prihlasujem…");
-  const {error}=await db.auth.signInWithPassword({email:$("#login-email").value.trim(),password:$("#login-password").value});
-  if(error){setMessage(authMessage,"Prihlásenie sa nepodarilo. Skontroluj e-mail a heslo.","error");return}
-  await checkAdmin();
+  try {const {error}=await db.auth.signInWithPassword({email:$("#login-email").value.trim(),password:$("#login-password").value});
+  if(error){setMessage(authMessage,"Prihlásenie sa nepodarilo. Skontroluj e-mail, heslo a pripojenie.","error");return}
+  await checkAdmin();}catch{setMessage(authMessage,"Prihlasovaciu službu sa nepodarilo kontaktovať. Skús znova.","error");}
 });
 
 $("#logout-btn").addEventListener("click",async()=>{await db.auth.signOut();location.reload()});
@@ -111,6 +115,7 @@ function setSidebarOpen(open){
   document.body.classList.toggle("admin-menu-open",open);
 }
 function activateView(name){
+  if(!["dashboard","analytics","posts","editor","gallery","media"].includes(name))return;
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
   document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===name&&!b.dataset.scrollTarget));
   setSidebarOpen(false);
@@ -127,9 +132,9 @@ function activateView(name){
 }
 document.addEventListener("click",(e)=>{
   const newBtn=e.target.closest("[data-new-post]");
-  if(newBtn){openEditor();return}
+  if(newBtn&&!app.hidden){openEditor();return}
   const viewBtn=e.target.closest("[data-view]");
-  if(viewBtn){
+  if(viewBtn&&!app.hidden){
     activateView(viewBtn.dataset.view);
     const targetId=viewBtn.dataset.scrollTarget;
     if(targetId)requestAnimationFrame(()=>{
@@ -144,59 +149,29 @@ $("#editor-cancel").addEventListener("click",()=>activateView("posts"));
 
 async function loadAll(){
   setSave("Načítavam…");
-  await Promise.all([loadPosts(),loadSettings(),loadOporyCount(),loadCommunitySubmissionCount()]);
-  setSave("Pripravené");
+  const results=await Promise.allSettled([loadPosts(),loadSettings()]);
+  if(results.some(r=>r.status==="rejected"||r.value===false))setSave("Niektoré údaje nedostupné");else setSave("Pripravené");
 }
 
 async function loadPosts(){
-  const {data,error}=await db.from("zahrada_posts").select("*").order("created_at",{ascending:false});
-  if(error){setSave("Chyba načítania");return}
-
-  let seoPosts=[];
-  try{
-    const response=await fetch("../data/seo-blog-100-list.json",{cache:"no-store"});
-    if(response.ok)seoPosts=await response.json();
-  }catch(_){}
-
-  let workshopPosts=[];
-  try{
-    const response=await fetch("../data/admin-static-articles.json",{cache:"no-store"});
-    if(response.ok)workshopPosts=await response.json();
-  }catch(error){console.warn("Statické projekty sa nepodarilo načítať",error)}
-
-  const merged=new Map();
-  (data||[]).forEach(p=>merged.set(p.slug,p));
-  (Array.isArray(seoPosts)?seoPosts:[]).forEach(p=>{
-    if(!p?.slug||merged.has(p.slug))return;
-    merged.set(p.slug,{
-      ...p,
-      id:"seo:"+p.slug,
-      status:"published",
-      content_type:"blog",
-      created_at:p.published_at||null,
-      updated_at:p.published_at||null,
-      gallery:[],
-      videos:[],
-      generated_by_ai:true,
-      _staticSeo:true
-    });
-  });
-
-  (Array.isArray(workshopPosts)?workshopPosts:[]).forEach(p=>{
-    if(!p?.slug||merged.has(p.slug))return;
-    merged.set(p.slug,{...p,id:"static:"+p.slug,status:"published",content_type:"project",created_at:p.published_at||null,_staticArticle:true});
-  });
-
-  posts=[...merged.values()].sort((a,b)=>
-    String(b.published_at||b.created_at||"").localeCompare(String(a.published_at||a.created_at||""))
-  );
+  const [records,catalog]=await Promise.allSettled([
+    db.from("zahrada_posts").select("*").order("created_at",{ascending:false}),
+    fetch("./catalog.json",{cache:"no-store"}).then(response=>{if(!response.ok)throw new Error("catalog");return response.json()})
+  ]);
+  const dbOk=records.status==="fulfilled"&&!records.value.error;
+  const catalogOk=catalog.status==="fulfilled"&&Array.isArray(catalog.value);
+  const stored=dbOk?records.value.data||[]:[];
+  const reviewed=catalogOk?catalog.value.map(p=>({...p,id:"public:"+p.slug,status:"published",_reviewed:true,_staticSeo:p.content_type==="blog",_staticArticle:p.content_type==="project"})):[];
+  posts=[...reviewed,...stored].sort((a,b)=>String(b.published_at||b.created_at||"").localeCompare(String(a.published_at||a.created_at||"")));
   renderStats();
-  refreshCategoryFilter();
-  renderPosts();
+  if(!dbOk)$("#stat-drafts").textContent="–";
+  if(!catalogOk)$("#stat-published").textContent="–";
+  refreshCategoryFilter();renderPosts();
+  return dbOk&&catalogOk;
 }
 
 function renderStats(){
-  $("#stat-published").textContent=posts.filter(p=>p.status==="published").length;
+  $("#stat-published").textContent=posts.filter(p=>p._reviewed).length;
   $("#stat-drafts").textContent=posts.filter(p=>p.status==="draft").length;
   $("#stat-total").textContent=posts.length;
   renderPostRows($("#recent-posts"),posts.slice(0,5));
@@ -214,7 +189,7 @@ function renderPosts(){
  const q=$("#post-search").value.trim().toLocaleLowerCase("sk"),status=$("#post-filter").value,category=$("#post-category-filter").value,type=$("#post-type-filter").value,sort=$("#post-sort").value;
  const filtered=posts.filter(p=>{
   const searchable=[p.title,p.category,p.slug,p.excerpt].map(v=>String(v||"")).join(" ").toLocaleLowerCase("sk");
-  return (status==="all"||p.status===status)&&(category==="all"||String(p.category||"Nezaradené").trim()===category)&&(type==="all"||(type==="static"?Boolean(p._staticSeo):type==="project"?p.content_type==="project":p.content_type==="blog"&&!p._staticSeo))&&(!q||searchable.includes(q));
+  return (status==="all"||(status==="public"&&p._reviewed)||(status==="draft"&&!p._reviewed&&p.status==="draft")||(status==="legacy"&&!p._reviewed&&p.status==="published"))&&(category==="all"||String(p.category||"Nezaradené").trim()===category)&&(type==="all"||(type==="static"?Boolean(p._reviewed):type==="project"?p.content_type==="project":p.content_type==="blog"&&!p._staticSeo))&&(!q||searchable.includes(q));
  }).sort((a,b)=>{
   if(sort==="title")return String(a.title||"").localeCompare(String(b.title||""),"sk");
   const date=p=>String(p.published_at||p.created_at||p.updated_at||"");
@@ -235,16 +210,18 @@ $("#posts-next").addEventListener("click",()=>{postPage++;renderPosts()});
 function renderPostRows(container,list){
   if(!list.length){container.innerHTML='<div class="empty">Zatiaľ tu nie sú žiadne príspevky.</div>';return}
   container.innerHTML=list.map(p=>{
-    const isStatic=Boolean(p._staticSeo||p._staticArticle);
-    const viewHref=p._staticArticle?String(p.url||"../dielna-s-napadom/"):p._staticSeo?"../blog/"+encodeURIComponent(p.slug)+"/":"../prispevok.html?slug="+encodeURIComponent(p.slug);
-    const typeLabel=p._staticArticle?"Projekt · stránka GitHub":p.content_type==="blog"?(isStatic?"Blog · SEO statický":"Blog"):"Projekt";
+    const reviewed=Boolean(p._reviewed);
+    const status=reviewed?"Na verejnom webe":p.status==="published"?"Starší záznam databázy":"Koncept";
+    const typeLabel=p.content_type==="blog"?"Blog":"Projekt";
+    const cover=String(p.cover_url||"");
+    const safeCover=cover.startsWith("/")&&!cover.startsWith("//")||/^https:\/\//i.test(cover);
+    const publicLink=reviewed&&typeof p.url==="string"&&p.url.startsWith("/")&&!p.url.startsWith("//");
     return `<article class="post-row">
-      ${(p._staticArticle&&p.slug==="kovove-opory-pre-rastliny"?"/assets/posts/kovove-opory-pre-rastliny/hlavna.webp":p.cover_url)?`<img class="post-thumb" src="${esc(p._staticArticle&&p.slug==="kovove-opory-pre-rastliny"?"/assets/posts/kovove-opory-pre-rastliny/hlavna.webp":p.cover_url)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='../assets/blog/fallback-cover.svg'">`:'<div class="post-thumb"></div>'}
-      <div class="post-meta"><h4>${esc(p.title)}</h4><p>${typeLabel} · ${esc(p.category)} · ${formatDate(p.published_at||p.created_at)} · <span class="badge ${p.status}">${p.status==="published"?"Publikované":"Koncept"}</span></p></div>
-      <div class="post-actions">${isStatic?(p._staticArticle?`<button class="mini-btn" data-workshop-images="${esc(p.slug)}" type="button">Fotografie</button>`:""):`<button class="mini-btn" data-edit-id="${p.id}">Upraviť</button>`}${p.status==="published"?`<a class="mini-btn" href="${esc(viewHref)}" target="_blank" rel="noopener">Pozrieť</a>`:""}</div>
+      ${safeCover?`<img class="post-thumb" src="${esc(cover)}" alt="" loading="lazy">`:'<div class="post-thumb"></div>'}
+      <div class="post-meta"><h4>${esc(p.title)}</h4><p>${typeLabel} · ${esc(p.category)} · <span class="badge ${reviewed?"published":"draft"}">${status}</span></p></div>
+      <div class="post-actions">${publicLink?`<a class="mini-btn" href="${esc(p.url)}" target="_blank" rel="noopener">Pozrieť web</a>`:`<button class="mini-btn" data-edit-id="${esc(p.id)}" type="button">Upraviť</button>`}</div>
     </article>`;
   }).join("");
-  container.querySelectorAll("[data-workshop-images]").forEach(b=>b.addEventListener("click",()=>openWorkshopImages(b.dataset.workshopImages)));
   container.querySelectorAll("[data-edit-id]").forEach(b=>b.addEventListener("click",()=>openEditor(b.dataset.editId)));
 }
 
@@ -285,7 +262,9 @@ $("#workshop-photo-submit").addEventListener("click",async()=>{
 $("#workshop-photo-back").addEventListener("click",()=>activateView("posts"));
 
 function openEditor(id=null){
+  if(app.hidden)return;
   currentPost=id?posts.find(p=>p.id===id):null;
+  if(id&&(!currentPost||currentPost._reviewed))return;
   gallery=Array.isArray(currentPost?.gallery)?[...currentPost.gallery]:[];
   postVideos=Array.isArray(currentPost?.videos)?[...currentPost.videos]:[];
   $("#post-id").value=currentPost?.id||"";
@@ -298,7 +277,7 @@ function openEditor(id=null){
   $("#post-content").value=currentPost?.content||"";
   $("#post-cover-url").value=currentPost?.cover_url||"";
   $("#editor-title").textContent=currentPost?"Upraviť príspevok":"Nový príspevok";
-  $("#current-status").textContent=currentPost?.status==="published"?"Publikované":"Koncept";
+  $("#current-status").textContent=currentPost?.status==="published"?"Starší záznam databázy":"Koncept";
   $("#delete-post-btn").hidden=!currentPost;
   renderCover();
   renderGallery();
@@ -383,6 +362,8 @@ $("#post-video-files").addEventListener("change",async(e)=>{
 });
 
 async function savePost(status){
+  if(app.hidden||status!=="draft")return;
+  if(currentPost?.status==="published"&&!confirm("Uložiť starší databázový záznam ako koncept? Verejný web to nezmení."))return;
   const title=$("#post-title").value.trim();
   const slug=slugify($("#post-slug").value||title);
   if(!title||!slug){alert("Vyplň názov príspevku.");return}
@@ -410,7 +391,7 @@ async function savePost(status){
   setSave(status==="published"?"Publikované":"Koncept uložený");
 }
 $("#save-draft-btn").addEventListener("click",()=>savePost("draft"));
-$("#publish-btn").addEventListener("click",()=>savePost("published"));
+$("#post-form").addEventListener("submit",event=>{event.preventDefault();savePost("draft")});
 
 $("#delete-post-btn").addEventListener("click",async()=>{
   if(!currentPost)return;
@@ -423,7 +404,7 @@ $("#delete-post-btn").addEventListener("click",async()=>{
 
 async function loadSettings(){
   const {data,error}=await db.from("zahrada_site_settings").select("key,value");
-  if(error){setSave("Chyba nastavení");return}
+  if(error){setSave("Chyba nastavení");return false}
   siteSettings=Object.fromEntries((data||[]).map(x=>[x.key,x.value]));
   const hero=siteSettings.hero||{};
   const contact=siteSettings.contact||{};
@@ -473,6 +454,7 @@ async function loadSettings(){
   });
   renderHomeVideos();
   renderHomeGallery();
+  return true;
 }
 
 $("#settings-form").addEventListener("submit",async(e)=>{

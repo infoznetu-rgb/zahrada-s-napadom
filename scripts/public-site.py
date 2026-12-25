@@ -362,3 +362,52 @@ for alias, target in {'galeria.html': GALLERY, 'projekty/hojdacia-lavicka.html':
     <meta name="robots" content="noindex,follow"><link rel="canonical" href="{HOST}{target}">
     <meta http-equiv="refresh" content="0;url={target}"><title>Presmerovanie</title>
     <a href="{target}">Pokračovať na stránku</a></html>''')
+
+
+# Administration is a separate, non-indexed shell. Export only explicit assets,
+# AFTER the public pages, RSS and sitemap passed their existing verification.
+# No archived pages, database exports or original public source are copied.
+admin_assets = (
+    'index.html', 'admin.css', 'admin.js', 'admin-pwa.js', 'admin-sw.js',
+    'admin.webmanifest', 'admin-icon.svg', 'radar-admin.css',
+    'opory-interest-admin.css', 'bazar.css', 'community-submissions-admin.css',
+    'bazar-import.css'
+)
+admin_out = OUT / 'admin'
+admin_out.mkdir()
+for name in admin_assets:
+    copyfile(Path('admin') / name, admin_out / name)
+
+# Make the management list reflect exactly the reviewed, deployed articles and
+# projects. The published selection is read-only in the database editor.
+catalog = []
+for route in PROJECTS + articles:
+    doc = pages[route]
+    is_project = route in PROJECTS
+    catalog.append({
+        'slug': route.strip('/').split('/')[-1],
+        'title': doc.h1.get_text(' ', strip=True),
+        'excerpt': doc.select_one('meta[name=description]')['content'],
+        'category': 'Dielňa s nápadom' if is_project else next(
+            name for name, routes in groups.items() if route in routes),
+        'content_type': 'project' if is_project else 'blog',
+        'url': route,
+        'cover_url': urljoin(route, doc.main.img['src']),
+    })
+write('admin/catalog.json', json.dumps(catalog, ensure_ascii=False, indent=2))
+assert len(catalog) == 39
+assert {item['url'] for item in catalog} == set(PROJECTS + articles)
+assert all((OUT / filename(item['url'])).is_file() for item in catalog)
+admin_doc = parse((admin_out / 'index.html').read_text())
+assert 'noindex' in admin_doc.select_one('meta[name=robots]')['content']
+assert admin_doc.select_one('#admin-app').has_attr('hidden')
+assert admin_doc.select_one('#publish-btn').has_attr('disabled')
+assert 'Disallow: /admin/' in (OUT / 'robots.txt').read_text()
+assert all('/admin/' not in n.text for n in ET.parse(OUT / 'sitemap.xml').iterfind('.//{*}loc'))
+# Verify local admin assets without including dynamic or archived public pages.
+for node in admin_doc.select('link[href], script[src], img[src]'):
+    target = urlsplit(urljoin(HOST + '/admin/', node.get('href') or node['src']))
+    if target.netloc == urlsplit(HOST).netloc:
+        assert (OUT / target.path.lstrip('/')).is_file(), target.path
+assert {p.name for p in admin_out.iterdir()} == set(admin_assets) | {'catalog.json'}
+print('Admin shell: verified; public selection unchanged.')

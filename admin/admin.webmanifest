@@ -60,9 +60,9 @@
       ]
     },
     {
-      "name": "Bazár",
-      "short_name": "Bazár",
-      "url": "./index.html?source=admin-pwa#bazar",
+      "name": "Galéria",
+      "short_name": "Galéria",
+      "url": "./index.html?source=admin-pwa#gallery",
       "icons": [
         {
           "src": "admin-icon.svg?v=2",

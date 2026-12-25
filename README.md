@@ -30,3 +30,14 @@ Doplnenia návodov sú v scripts/prakticke-rady.json podľa názvu adresára čl
 súkromí sú v scripts/sukromie.html. Súbor scripts/fotografie.json mapuje staršie
 odkazy na schválené lokálne kópie z assets/dielna. Zostavenie nesťahuje obsah
 z databázy. Pri plánovanej zmene počtu stránok upravte aj kontrolu počtu v skripte.
+
+
+## Administrácia
+
+Pri zostavení sa po verejných kontrolách pridá samostatná administračná aplikácia
+na `/admin/`. Je mimo sitemap a verejnej navigácie, má vlastný manifest a
+používa pôvodné Supabase prihlásenie a rolu správcu. Neprenáša sa celý archív.
+Aktuálny katalóg verejných článkov sa vytvára zo skontrolovaných stránok.
+Databázové koncepty a galéria sa nezobrazujú automaticky na verejnom webe;
+počas kontroly AdSense je priame publikovanie pozastavené.
+Nahrané médiá v pôvodnom verejnom buckete nie sú súkromné.

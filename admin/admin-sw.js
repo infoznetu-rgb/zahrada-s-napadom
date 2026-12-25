@@ -1,46 +1,14 @@
-const CACHE='zahrada-admin-v26';
-const FILES=[
-  './',
-  './index.html',
-  './admin.css',
-  './admin.js',
-  './bazar.css',
-  './bazar.js',
-  './bazar-import.css',
-  './bazar-import.js',
-  './admin-pwa.js',
-  './admin.webmanifest',
-  './admin-icon.svg',
-  '../brand-mark.svg',
-  '../app-icon.svg'
-];
-
-self.addEventListener('install',event=>{
-  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));
-});
-
-self.addEventListener('activate',event=>{
-  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('zahrada-admin-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
-});
-
+// Do not cache authentication pages, sessions, or API responses.
+self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  for(const key of await caches.keys())if(key.startsWith('zahrada-admin-'))await caches.delete(key);
+  await self.clients.claim();
+})()));
 self.addEventListener('fetch',event=>{
   const request=event.request;
-  if(request.method!=='GET')return;
-  const url=new URL(request.url);
-  if(url.origin!==self.location.origin)return;
-
-  if(request.mode==='navigate'){
-    event.respondWith(fetch(request).catch(()=>caches.match('./index.html')));
-    return;
-  }
-
-  const isAdminAsset=url.pathname.includes('/admin/')||url.pathname.endsWith('/brand-mark.svg')||url.pathname.endsWith('/app-icon.svg');
-  if(!isAdminAsset)return;
-
-  event.respondWith(
-    fetch(request).then(response=>{
-      if(response&&response.ok)caches.open(CACHE).then(cache=>cache.put(request,response.clone()));
-      return response;
-    }).catch(()=>caches.match(request).then(cached=>cached||caches.match(url.pathname.split('/').pop()?('./'+url.pathname.split('/').pop()):'./')))
-  );
+  if(request.method!=='GET'||new URL(request.url).origin!==self.location.origin||request.mode!=='navigate')return;
+  event.respondWith(fetch(request,{cache:'no-store'}).catch(()=>new Response(
+    '<!doctype html><html lang="sk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZÁHRADA ADMIN – offline</title><h1>Administrácia potrebuje internet</h1><p>Pripoj sa k internetu a obnov stránku.</p></html>',
+    {status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}}
+  )));
 });
