@@ -135,6 +135,7 @@ document.addEventListener("click",(e)=>{
   if(newBtn&&!app.hidden){openEditor();return}
   const viewBtn=e.target.closest("[data-view]");
   if(viewBtn&&!app.hidden){
+    if(viewBtn.hasAttribute("data-show-public")){$("#post-filter").value="public";$("#post-search").value="";$("#post-category-filter").value="all";$("#post-type-filter").value="all";postPage=1;renderPosts()}
     activateView(viewBtn.dataset.view);
     const targetId=viewBtn.dataset.scrollTarget;
     if(targetId)requestAnimationFrame(()=>{
@@ -174,7 +175,8 @@ function renderStats(){
   $("#stat-published").textContent=posts.filter(p=>p._reviewed).length;
   $("#stat-drafts").textContent=posts.filter(p=>p.status==="draft").length;
   $("#stat-total").textContent=posts.length;
-  renderPostRows($("#recent-posts"),posts.slice(0,5));
+  const reviewed=posts.filter(p=>p._reviewed);
+  renderPostRows($("#recent-posts"),(reviewed.length?reviewed:posts).slice(0,5));
 }
 
 let postPage=1;
@@ -189,8 +191,9 @@ function renderPosts(){
  const q=$("#post-search").value.trim().toLocaleLowerCase("sk"),status=$("#post-filter").value,category=$("#post-category-filter").value,type=$("#post-type-filter").value,sort=$("#post-sort").value;
  const filtered=posts.filter(p=>{
   const searchable=[p.title,p.category,p.slug,p.excerpt].map(v=>String(v||"")).join(" ").toLocaleLowerCase("sk");
-  return (status==="all"||(status==="public"&&p._reviewed)||(status==="draft"&&!p._reviewed&&p.status==="draft")||(status==="legacy"&&!p._reviewed&&p.status==="published"))&&(category==="all"||String(p.category||"Nezaradené").trim()===category)&&(type==="all"||(type==="static"?Boolean(p._reviewed):type==="project"?p.content_type==="project":p.content_type==="blog"&&!p._staticSeo))&&(!q||searchable.includes(q));
+  return (status==="all"||(status==="public"&&p._reviewed)||(status==="draft"&&!p._reviewed&&p.status==="draft")||(status==="legacy"&&!p._reviewed&&p.status==="published"))&&(category==="all"||String(p.category||"Nezaradené").trim()===category)&&(type==="all"||(type==="static"?Boolean(p._reviewed):type==="project"?p.content_type==="project":p.content_type==="blog"))&&(!q||searchable.includes(q));
  }).sort((a,b)=>{
+  if(status==="all"&&Boolean(a._reviewed)!==Boolean(b._reviewed))return a._reviewed?-1:1;
   if(sort==="title")return String(a.title||"").localeCompare(String(b.title||""),"sk");
   const date=p=>String(p.published_at||p.created_at||p.updated_at||"");
   return sort==="oldest"?date(a).localeCompare(date(b)):date(b).localeCompare(date(a));
@@ -207,6 +210,17 @@ function renderPosts(){
 $("#posts-prev").addEventListener("click",()=>{postPage--;renderPosts()});
 $("#posts-next").addEventListener("click",()=>{postPage++;renderPosts()});
 
+// Keep a neutral thumbnail visible until the image actually loads. Inline
+// onerror handlers are blocked by the admin content security policy.
+function bindPostThumbnail(img){
+  const frame=img.closest(".post-thumb-frame");
+  if(!frame)return;
+  const show=()=>frame.classList.toggle("has-image",img.naturalWidth>0);
+  img.addEventListener("load",show,{once:true});
+  img.addEventListener("error",()=>frame.classList.remove("has-image"),{once:true});
+  if(img.complete)show();
+}
+
 function renderPostRows(container,list){
   if(!list.length){container.innerHTML='<div class="empty">Zatiaľ tu nie sú žiadne príspevky.</div>';return}
   container.innerHTML=list.map(p=>{
@@ -217,11 +231,12 @@ function renderPostRows(container,list){
     const safeCover=cover.startsWith("/")&&!cover.startsWith("//")||/^https:\/\//i.test(cover);
     const publicLink=reviewed&&typeof p.url==="string"&&p.url.startsWith("/")&&!p.url.startsWith("//");
     return `<article class="post-row">
-      ${safeCover?`<img class="post-thumb" src="${esc(cover)}" alt="" loading="lazy">`:'<div class="post-thumb"></div>'}
+      <div class="post-thumb post-thumb-frame"><span class="post-thumb-placeholder">Bez náhľadu</span>${safeCover?`<img class="post-thumb-image" src="${esc(cover)}" alt="" loading="lazy" decoding="async">`:""}</div>
       <div class="post-meta"><h4>${esc(p.title)}</h4><p>${typeLabel} · ${esc(p.category)} · <span class="badge ${reviewed?"published":"draft"}">${status}</span></p></div>
       <div class="post-actions">${publicLink?`<a class="mini-btn" href="${esc(p.url)}" target="_blank" rel="noopener">Pozrieť web</a>`:`<button class="mini-btn" data-edit-id="${esc(p.id)}" type="button">Upraviť</button>`}</div>
     </article>`;
   }).join("");
+  container.querySelectorAll(".post-thumb-image").forEach(bindPostThumbnail);
   container.querySelectorAll("[data-edit-id]").forEach(b=>b.addEventListener("click",()=>openEditor(b.dataset.editId)));
 }
 

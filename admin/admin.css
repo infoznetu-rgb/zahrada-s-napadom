@@ -338,3 +338,9 @@ html.admin-standalone body{background:#edf1ec}
 
 .admin-review-notice{margin:0 0 24px;padding:18px 20px;border:1px solid #c5d6b7;border-radius:16px;background:#eef5e5;color:#2d4a34;line-height:1.55}.admin-review-notice p{margin:6px 0}.admin-review-notice a{color:inherit;font-weight:800}.post-actions a{color:inherit;text-decoration:none}.admin-install-btn{white-space:normal}.admin-review-notice strong{color:inherit}
 @media(prefers-color-scheme:dark){.admin-review-notice{background:#243d2c;color:#e5efdf;border-color:#42654a}}
+
+/* Thumbnails: a real image replaces the neutral fallback only after load. */
+.post-thumb-frame{position:relative;display:grid;place-items:center;overflow:hidden;flex-shrink:0;background:var(--soft);border:1px solid var(--line);color:var(--muted)}
+.post-thumb-placeholder{display:block;font-size:.57rem;line-height:1.15;text-align:center;font-weight:650;padding:4px;overflow-wrap:normal}
+.post-thumb-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.post-thumb-frame.has-image .post-thumb-placeholder{visibility:hidden}.post-thumb-frame.has-image .post-thumb-image{opacity:1}
