@@ -5,6 +5,7 @@ on:
       - 'admin/**'
       - 'scripts/public-site.py'
       - 'scripts/test-admin-recovery.cjs'
+      - 'scripts/test-admin-thumbnails.cjs'
       - '.github/workflows/verify-admin.yml'
 permissions:
   contents: read
@@ -21,6 +22,7 @@ jobs:
           node --check admin/admin-pwa.js
           node --check admin/admin-sw.js
           node scripts/test-admin-recovery.cjs
+          node scripts/test-admin-thumbnails.cjs
           python3 scripts/public-site.py
       - name: Confirm public output did not change from base
         env:

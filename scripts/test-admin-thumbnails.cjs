@@ -1,0 +1,20 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const js=fs.readFileSync('admin/admin.js','utf8');
+const thumbSource=js.slice(js.indexOf('function bindPostThumbnail'),js.indexOf('function openWorkshopImages'));
+const statsSource=js.slice(js.indexOf('function renderStats'),js.indexOf('let postPage'));
+const dom=new Map(), rendered=[];
+const $=id=>{if(!dom.has(id))dom.set(id,{textContent:''});return dom.get(id)};
+const fixture=[{id:'legacy',status:'published',title:'Archived'},{id:'public',_reviewed:true,status:'published',title:'Public'}];
+const ctx=vm.createContext({$,posts:fixture,esc:s=>String(s??'').replace(/"/g,'&quot;'),renderPostRows:(el,list)=>rendered.push(Array.from(list,p=>p.id))});
+vm.runInContext(statsSource+'\nrenderStats()',ctx);
+assert.deepEqual(rendered[0],['public']);
+vm.runInContext(thumbSource,ctx);
+const makeImg=(complete,width)=>{const classes=new Set(),handlers={};return {classes,handlers,complete,naturalWidth:width,closest:()=>({classList:{toggle:(n,on)=>on?classes.add(n):classes.delete(n),remove:n=>classes.delete(n)}}),addEventListener:(event,fn)=>handlers[event]=fn}};
+const good=makeImg(true,100),bad=makeImg(true,0),pending=makeImg(false,0);
+for(const img of [good,bad,pending]){ctx.img=img;vm.runInContext('bindPostThumbnail(img)',ctx)}
+assert(good.classes.has('has-image'));assert(!bad.classes.has('has-image'));assert(!pending.classes.has('has-image'));
+pending.naturalWidth=200;pending.handlers.load();assert(pending.classes.has('has-image'));pending.handlers.error();assert(!pending.classes.has('has-image'));
+const html=fs.readFileSync('admin/index.html','utf8');
+assert.match(html,/<option value="public" selected>/);
+const container={innerHTML:'',querySelectorAll:()=>[]};ctx.container=container;ctx.list=fixture;vm.runInContext('renderPostRows(container,list)',ctx);assert.match(container.innerHTML,/Bez náhľadu/);assert.doesNotMatch(container.innerHTML,/onerror=/);
+console.log('Admin thumbnails passed: reviewed-first dashboard, default filter, missing and loaded image fallback.');
