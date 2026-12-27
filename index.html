@@ -143,6 +143,25 @@ html[data-garden-theme="dark"] .home-page #obsah .atelier-intro .atelier-button{
 .home-page #obsah .visual-stories .visual-stories-heading h2{font-size:clamp(2rem,8vw,3rem)}
 }
 </style>
+<style id="atelier-exhibition-2026">
+.home-page #obsah .visual-stories{width:calc(100% - 24px);max-width:1440px;margin:clamp(24px,5vw,72px) auto;padding:clamp(18px,4vw,56px);border-radius:24px;background:#e8eddf;color:#203e30;overflow:hidden}
+.home-page #obsah .visual-stories .visual-stories-heading{max-width:100%;margin-bottom:clamp(20px,4vw,44px)}
+.home-page #obsah .visual-stories .visual-stories-heading h2{color:inherit;font-size:clamp(2rem,5.5vw,5rem);max-width:18ch}
+.home-page #obsah .visual-stories .visual-stories-heading p{color:inherit;max-width:48ch}
+.home-page #obsah .visual-stories-grid{gap:12px}
+.home-page #obsah .visual-stories-grid>a{border-radius:18px}
+.home-page #obsah .visual-stories-grid>a::after{background:linear-gradient(180deg,transparent 45%,rgba(9,27,18,.84))}
+.home-page #obsah .visual-stories-grid img{filter:none;opacity:1}
+.home-page #obsah .atelier-exhibition-index{display:flex;align-items:center;gap:12px;font:700 .72rem/1.4 system-ui;letter-spacing:.15em;margin-bottom:20px}
+.atelier-exhibition-index::after{content:"";height:1px;flex:1;background:currentColor;opacity:.3}
+.home-page #obsah .atelier-exhibition-end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:24px;padding-top:20px;border-top:1px solid #82947c}
+.atelier-exhibition-end p{margin:0;font:400 clamp(1.15rem,2.4vw,1.8rem)/1.3 Georgia,serif;max-width:30ch}
+.atelier-exhibition-end a{display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:12px 20px;border-radius:99px;background:#28563d;color:white;text-decoration:none;font-weight:700}
+html[data-garden-theme="dark"] .home-page #obsah .visual-stories{background:#294638;color:#f5f4e9}
+html[data-garden-theme="dark"] .atelier-exhibition-end a{background:#d9e8a4;color:#16382d}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.home-page #obsah .visual-stories-grid img{transition:transform .85s cubic-bezier(.2,.7,.2,1)}.home-page #obsah .visual-stories-grid>a:hover img{transform:scale(1.055)}}
+@media(max-width:720px){.home-page #obsah .visual-stories-grid>a,.home-page #obsah .visual-stories-grid>a:first-child{min-height:0;aspect-ratio:4/5}.home-page #obsah .visual-stories-grid span{padding:18px}.home-page #obsah .visual-stories-grid strong{font-size:clamp(1.6rem,6vw,2.2rem)}}
+</style>
 </head>
 <body class="home-page" data-seo-source="static">
   <a class="skip" href="#obsah">Preskočiť na obsah</a>
@@ -211,12 +230,12 @@ html[data-garden-theme="dark"] .home-page #obsah .atelier-intro .atelier-button{
       <nav class="atelier-links" aria-label="Ďalšie možnosti"><a href="/dielna-s-napadom/#fotografie">Fotogaléria</a><a href="/bazar.html">Bazár</a><button id="prehrat-privitanie" type="button" hidden>↻ Privítanie</button></nav>
     </section>
     <section id="vizualne-pribehy" class="container visual-stories" aria-labelledby="visual-stories-title">
-<div class="visual-stories-heading"><span class="kicker">SKUTOČNÉ VÝROBKY · VLASTNÁ DIELŇA</span><h2 id="visual-stories-title">Od nápadu k skutočnosti.</h2><p>Objav, čo vzniká z dreva, ocele a chuti tvoriť.</p></div>
+<div class="visual-stories-heading"><div class="atelier-exhibition-index">VÝSTAVA / 01</div><span class="kicker">SKUTOČNÉ VÝROBKY · VLASTNÁ DIELŇA</span><h2 id="visual-stories-title">Od nápadu k skutočnosti.</h2><p>Objav, čo vzniká z dreva, ocele a chuti tvoriť.</p></div>
 <div class="visual-stories-grid">
 <a href="/fotogaleria/"><img src="/fotogaleria/foto/1000008547.webp" alt="Ručne vyrobené záhradné sedenie" loading="lazy" decoding="async"><span><small>01 / DREVO A OCEĽ</small><strong>Miesto pre spoločné chvíle</strong><b>Objaviť galériu →</b></span></a>
 <a href="/fotogaleria/"><img src="/fotogaleria/foto/1000015105.webp" alt="Kovová opora pre záhradné rastliny" loading="lazy" decoding="async"><span><small>02 / ZÁHRADA</small><strong>Opory s vlastným charakterom</strong><b>Pozrieť výrobky →</b></span></a>
 <a href="/fotogaleria/"><img src="/fotogaleria/foto/1000013914.webp" alt="Drevený domček a zastrešený koterec" loading="lazy" decoding="async"><span><small>03 / Z DIELNE</small><strong>Keď záleží na detailoch</strong><b>Preskúmať realizácie →</b></span></a>
-</div></section>
+</div><div class="atelier-exhibition-end"><p>Veľké veci vznikajú aj v malej dielni.</p><a href="/fotogaleria/">Vstúpiť do galérie <span aria-hidden="true">↗</span></a></div></section>
     <section id="rychly-start" class="home-discovery container" aria-labelledby="discovery-title">
       <div class="home-discovery-shell">
         <div class="home-discovery-head">
