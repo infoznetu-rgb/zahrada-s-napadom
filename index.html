@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="sk">
 <head>
+<style id="welcome-first-paint">html.welcome-pending::after{content:"";position:fixed;inset:0;background:#101b16;z-index:2147483646;pointer-events:none}</style>
+<script id="welcome-first-paint-script">(()=>{const root=document.documentElement;const p=new URLSearchParams(location.search);const explicit=p.get('privitanie')==='1'||location.hash==='#prehrat-privitanie';const nav=performance.getEntriesByType('navigation')[0];const internal=document.referrer&&new URL(document.referrer).origin===location.origin;const app=location.pathname.endsWith('/moja-zahrada.html')&&(p.get('source')==='pwa'||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true);if(!explicit&&(matchMedia('(prefers-reduced-motion: reduce)').matches||(location.hash&&location.hash!=='#domov')||nav?.type==='back_forward'||(!app&&internal&&nav?.type!=='reload')))return;root.classList.add('welcome-pending');let observer;const clear=()=>{root.classList.remove('welcome-pending');observer?.disconnect();clearTimeout(timer)};const timer=setTimeout(clear,2500);observer=new MutationObserver(()=>{if(document.querySelector('dialog.garden-welcome[open]'))clear()});observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});window.addEventListener('pagehide',clear,{once:true});})();</script>
   <script src="/auth-recovery-redirect.js?v=20261103"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
