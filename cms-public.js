@@ -131,7 +131,7 @@ async function loadSiteSettings(){
   document.querySelectorAll('[data-home-videos-link]').forEach(link=>link.hidden=!videos.length);
   if(videoRoot&&videos.length){
     videoRoot.innerHTML=videos.map((v,i)=>`<article class="video-card cms-video-card">
-      <video controls preload="none" playsinline src="${cmsEsc(v.url||"")}" aria-label="${cmsEsc(v.title||"Video")}"></video>
+      <div class="cms-video-preview" style="position:relative;aspect-ratio:16/9;background:#183c32;border-radius:12px;overflow:hidden"><video controls preload="metadata" playsinline src="${cmsEsc(v.url||"")}#t=0.1" aria-label="${cmsEsc(v.title||"Video")}" style="display:block;width:100%;height:100%;object-fit:contain"></video><button type="button" class="cms-preview-play" aria-label="Prehrať video" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid #fff9;border-radius:50%;width:54px;height:54px;background:#173c32d9;color:white;font-size:23px;cursor:pointer" onclick="const b=this;const v=b.previousElementSibling;v.play().then(()=>b.style.display=\'none\').catch(()=>{});">▶</button></div>
       <small class="cms-video-no">${String(i+1).padStart(2,"0")} · VIDEO</small>
       <h3>${cmsEsc(v.title||"Video")}</h3>
       <p>${cmsEsc(v.description||"")}</p>
