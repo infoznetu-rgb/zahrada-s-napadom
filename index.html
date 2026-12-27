@@ -162,6 +162,27 @@ html[data-garden-theme="dark"] .atelier-exhibition-end a{background:#d9e8a4;colo
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.home-page #obsah .visual-stories-grid img{transition:transform .85s cubic-bezier(.2,.7,.2,1)}.home-page #obsah .visual-stories-grid>a:hover img{transform:scale(1.055)}}
 @media(max-width:720px){.home-page #obsah .visual-stories-grid>a,.home-page #obsah .visual-stories-grid>a:first-child{min-height:0;aspect-ratio:4/5}.home-page #obsah .visual-stories-grid span{padding:18px}.home-page #obsah .visual-stories-grid strong{font-size:clamp(1.6rem,6vw,2.2rem)}}
 </style>
+<style id="interactive-discovery-2026">
+.home-page #obsah .home-discovery-shell{background:#f5f4ed;border:1px solid #dce4d8;box-shadow:none}
+.home-page #obsah .home-discovery-grid>a{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;align-content:start;gap:8px;min-height:0;padding:12px;background:#fff;color:#203e30;border:1px solid #dce4d8;border-radius:18px;box-shadow:0 4px 14px #183c3209;text-decoration:none;overflow:hidden}
+.home-page #obsah .home-discovery-grid>a>.discovery-thumb{display:block;position:relative;inset:auto;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#e6ecdf}
+.discovery-thumb img,.discovery-thumb svg{display:block;width:100%;height:100%;object-fit:cover}
+.home-page #obsah .home-discovery-grid>a :is(b,small,strong){position:static;display:block;margin:0;padding:0;min-width:0;color:#203e30}
+.home-page #obsah .home-discovery-grid>a>b{font-size:clamp(1.15rem,2vw,1.65rem);line-height:1.15}
+.home-page #obsah .home-discovery-grid>a>small{font-size:.9rem;line-height:1.4;font-weight:400}
+.home-page #obsah .home-discovery-grid>a>strong{font-size:.85rem;color:#08765b}
+.home-page #obsah .home-discovery-grid>a::before,.home-page #obsah .home-discovery-grid>a::after{content:none}
+.home-page .mobile-nav.is-open{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px;box-sizing:border-box}
+.home-page .mobile-nav>a{min-width:0;min-height:48px;display:flex;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid #c8d8c8;background:#f4f7ef;color:#203e30;font-size:.88rem;line-height:1.25}
+.home-page .mobile-nav>a[hidden]{display:none}
+.home-page .mobile-nav>a:focus-visible,.home-page #obsah .home-discovery-grid>a:focus-visible{outline:3px solid #b77935;outline-offset:2px}
+html[data-garden-theme="dark"] .home-page #obsah .home-discovery-shell{background:#20352b;border-color:#496455}
+html[data-garden-theme="dark"] .home-page #obsah .home-discovery-grid>a,html[data-garden-theme="dark"] .home-page .mobile-nav>a{background:#294638;color:#e5eee5;border-color:#496455}
+html[data-garden-theme="dark"] .home-page #obsah .home-discovery-grid>a :is(b,small,strong){color:#e5eee5}
+@media(max-width:720px){.home-page #obsah .home-discovery-grid{grid-template-columns:1fr;gap:10px}.home-page #obsah .home-discovery-grid>a{grid-template-columns:minmax(76px,32%) minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:12px;row-gap:5px;padding:10px;align-items:center}.home-page #obsah .home-discovery-grid>a>.discovery-thumb{grid-row:1/4;aspect-ratio:1/1}.home-page #obsah .home-discovery-grid>a>b{font-size:1.1rem}.home-page #obsah .home-discovery-grid>a>small{font-size:.8rem}}
+@media(prefers-reduced-motion:no-preference){.home-page .mobile-nav.is-open{animation:menu-arrival .24s ease-out}.home-page #obsah .home-discovery-grid>a,.home-page .mobile-nav>a,.home-page #obsah .editorial-topics>a{transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease}.home-page #obsah .discovery-thumb img{transition:transform .6s ease}.home-page #obsah .home-discovery-grid>a:active,.home-page .mobile-nav>a:active{transform:scale(.98)}@keyframes menu-arrival{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.home-page #obsah .home-discovery-grid>a:hover,.home-page #obsah .editorial-topics>a:hover,.home-page .mobile-nav>a:hover{transform:translateY(-3px);box-shadow:0 10px 24px #183c321a;border-color:#719578}.home-page #obsah .home-discovery-grid>a:hover img{transform:scale(1.07)}}
+</style>
 </head>
 <body class="home-page" data-seo-source="static">
   <a class="skip" href="#obsah">Preskočiť na obsah</a>
@@ -247,9 +268,9 @@ html[data-garden-theme="dark"] .atelier-exhibition-end a{background:#d9e8a4;colo
           <div><input id="home-search-query" name="q" type="search" placeholder="Napríklad hortenzie, trávnik, pergola…" autocomplete="off" required><button type="submit">Hľadať →</button></div>
         </form>
         <div class="home-discovery-grid">
-          <a href="/temy/zahrada.html" data-home-focus="garden"><span>01</span><i aria-hidden="true">☘</i><b>Záhrada</b><small>Pestovanie, záhony a sezónne práce</small><strong>Preskúmať →</strong></a>
-          <a href="/dielna-s-napadom/" data-home-focus="workshop"><span>02</span><i aria-hidden="true">✦</i><b>Dielňa</b><small>Vlastné výrobky, drevo, kov a postupy</small><strong>Preskúmať →</strong></a>
-          <a href="/pomocky.html" data-home-focus="home"><span>03</span><i aria-hidden="true">⌂</i><b>Kalkulačky a pomôcky</b><small>Vypočítaj zeminu, betón, farbu či množstvo mulču</small><strong>Preskúmať →</strong></a>
+          <a href="/temy/zahrada.html" data-home-focus="garden"><span class="discovery-thumb"><img src="/fotogaleria/foto/1000015105.webp" alt="" loading="lazy" decoding="async"></span><b>Záhrada</b><small>Pestovanie, záhony a sezónne práce</small><strong>Preskúmať →</strong></a>
+          <a href="/dielna-s-napadom/" data-home-focus="workshop"><span class="discovery-thumb"><img src="/assets/posts/terasova-hojdacia-lavicka/dielna.webp" alt="" loading="lazy" decoding="async"></span><b>Dielňa</b><small>Vlastné výrobky, drevo, kov a postupy</small><strong>Preskúmať →</strong></a>
+          <a href="/pomocky.html" data-home-focus="home"><span class="discovery-thumb"><svg viewBox="0 0 120 100" aria-hidden="true" focusable="false"><rect x="17" y="12" width="57" height="76" rx="9" fill="#f7f4e9" stroke="#315b45" stroke-width="3"/><rect x="26" y="22" width="39" height="17" rx="3" fill="#b9d1ad"/><g fill="#315b45"><rect x="26" y="47" width="10" height="9" rx="2"/><rect x="40" y="47" width="10" height="9" rx="2"/><rect x="54" y="47" width="10" height="9" rx="2"/><rect x="26" y="61" width="10" height="9" rx="2"/><rect x="40" y="61" width="10" height="9" rx="2"/><rect x="54" y="61" width="10" height="18" rx="2"/></g><g transform="rotate(24 88 55)"><rect x="81" y="15" width="16" height="77" rx="3" fill="#d9b477"/><path d="M81 25h8m-8 12h5m-5 12h8m-8 12h5m-5 12h8" stroke="#684e2e" stroke-width="2"/></g></svg></span><b>Kalkulačky a pomôcky</b><small>Vypočítaj zeminu, betón, farbu či množstvo mulču</small><strong>Preskúmať →</strong></a>
         </div>
         <div class="home-discovery-shortcuts"><span>Ďalšie možnosti:</span><a href="/radar.html">Záhradný radar</a><a href="/kalendar.html">Kalendár prác</a><a href="/temy/dom-a-zahrada.html">Dom a stavba</a><a href="/bazar.html">Bezplatný bazár</a><a href="/moja-zahrada.html">Moja záhrada</a></div>
       </div>
