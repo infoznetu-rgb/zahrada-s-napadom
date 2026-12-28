@@ -1126,5 +1126,72 @@
 
   addContextTool();
 
+  // Progressive visual enhancements; no extra framework or autoplay on phones.
+  function enhanceGalleryViewer(){
+    if(!('HTMLDialogElement' in window))return;
+    let dialog,activeIndex=0,items=[],returnFocus;
+    const resetZoom=()=>{dialog.classList.remove('detail-zoomed');const b=dialog.querySelector('[data-detail-zoom]');b.textContent='Priblížiť +';b.setAttribute('aria-pressed','false');dialog.querySelector('.detail-photo-scroll').scrollTo(0,0)};
+    const show=(index)=>{
+      if(!items.length)return;
+      activeIndex=(index+items.length)%items.length;
+      const link=items[activeIndex],photo=link.querySelector('img');
+      const img=dialog.querySelector('img');
+      resetZoom(); img.src=link.href;img.alt=photo?.alt||'Fotografia projektu';
+      dialog.querySelector('[data-detail-caption]').textContent=img.alt+' · '+(activeIndex+1)+' / '+items.length;
+      dialog.querySelectorAll('[data-detail-step]').forEach(b=>b.disabled=items.length<2);
+    };
+    function build(){
+      dialog=document.createElement('dialog');dialog.className='detail-photo-dialog';dialog.setAttribute('aria-label','Prehliadač fotografií');
+      dialog.innerHTML='<div class="detail-photo-toolbar"><button type="button" data-detail-step="-1" aria-label="Predchádzajúca fotografia">←</button><button type="button" data-detail-zoom aria-pressed="false">Priblížiť +</button><button type="button" data-detail-step="1" aria-label="Nasledujúca fotografia">→</button><button type="button" data-detail-close aria-label="Zavrieť">×</button></div><div class="detail-photo-scroll"><img alt=""></div><p data-detail-caption aria-live="polite"></p>';
+      document.body.append(dialog);
+      dialog.querySelector('[data-detail-close]').addEventListener('click',()=>dialog.close());
+      dialog.querySelector('[data-detail-zoom]').addEventListener('click',e=>{const zoom=dialog.classList.toggle('detail-zoomed');e.currentTarget.setAttribute('aria-pressed',String(zoom));e.currentTarget.textContent=zoom?'Oddialiť −':'Priblížiť +';if(!zoom)dialog.querySelector('.detail-photo-scroll').scrollTo(0,0)});
+      dialog.querySelectorAll('[data-detail-step]').forEach(b=>b.addEventListener('click',()=>show(activeIndex+Number(b.dataset.detailStep))));
+      dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if(dialog.classList.contains('detail-zoomed'))return;e.preventDefault();show(activeIndex+(e.key==='ArrowLeft'?-1:1))}});
+      dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+      dialog.addEventListener('close',()=>{dialog.querySelector('img').removeAttribute('src');returnFocus?.focus()});
+    }
+    document.addEventListener('click',e=>{
+      const link=e.target.closest?.('.idea-gallery-card a[href]');
+      if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.defaultPrevented)return;
+      const group=link.closest('.idea-gallery-grid');if(!group)return;
+      items=[...group.querySelectorAll('.idea-gallery-card a[href]')].filter(x=>x.querySelector('img'));
+      const index=items.indexOf(link);if(index<0)return;
+      if(!dialog)build();if(typeof dialog.showModal!=='function')return;
+      e.preventDefault();returnFocus=link;show(index);if(!dialog.open)dialog.showModal();
+    });
+  }
+
+  function enhanceVideoBackdrop(){
+    const section=document.querySelector('.home-page #videa'),grid=section?.querySelector('#cms-video-grid'),heading=section?.querySelector('.section-head');
+    if(!grid||!heading)return;
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const desktop=matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)');
+    const connection=navigator.connection;
+    const autoAllowed=()=>desktop.matches&&!reduced.matches&&connection?.saveData!==true&&connection?.effectiveType==='4g'&&(navigator.deviceMemory===undefined||navigator.deviceMemory>=4);
+    let backdrop,control,source,visible=false,wantsPlay=false,observer;
+    const pause=()=>{if(backdrop){backdrop.pause();control.textContent='Prehrať pozadie';control.setAttribute('aria-pressed','false')}};
+    const play=()=>{if(!backdrop||!visible||document.hidden||!wantsPlay)return;if(!backdrop.getAttribute('src'))backdrop.src=source;backdrop.play().catch(()=>{wantsPlay=false;pause()})};
+    function initialize(){
+      const original=grid.querySelector('video[src]');if(!original||backdrop)return;
+      try{const u=new URL(original.getAttribute('src'),location.href);if(u.protocol!=='https:')return;u.hash='';source=u.href}catch(e){return}
+      backdrop=document.createElement('video');backdrop.className='section-video-backdrop';backdrop.muted=true;backdrop.defaultMuted=true;backdrop.loop=true;backdrop.playsInline=true;backdrop.preload='none';backdrop.setAttribute('aria-hidden','true');backdrop.tabIndex=-1;
+      control=document.createElement('button');control.type='button';control.className='section-video-toggle';control.textContent='Prehrať pozadie';control.setAttribute('aria-pressed','false');
+      heading.classList.add('section-video-scene');heading.prepend(backdrop);heading.append(control);
+      backdrop.addEventListener('playing',()=>{heading.classList.add('video-background-playing');control.textContent='Pozastaviť pozadie';control.setAttribute('aria-pressed','true')});
+      backdrop.addEventListener('pause',()=>heading.classList.remove('video-background-playing'));
+      backdrop.addEventListener('error',()=>{wantsPlay=false;pause();control.textContent='Pozadie nie je dostupné'});
+      wantsPlay=autoAllowed();
+      control.addEventListener('click',()=>{if(!backdrop.paused){wantsPlay=false;pause();return}wantsPlay=true;visible=true;play()});
+      if('IntersectionObserver' in window){observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)play();else pause()},{threshold:.2});observer.observe(heading)}
+      document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else play()});
+      grid.addEventListener('play',e=>{if(e.target.tagName==='VIDEO'){wantsPlay=false;pause()}},true);
+      reduced.addEventListener?.('change',()=>{if(reduced.matches){wantsPlay=false;pause()}});
+    }
+    initialize();if(!backdrop&&'MutationObserver' in window){const changes=new MutationObserver(()=>{initialize();if(backdrop)changes.disconnect()});changes.observe(grid,{childList:true})}
+  }
+  enhanceGalleryViewer();
+  enhanceVideoBackdrop();
+
 })();
 
