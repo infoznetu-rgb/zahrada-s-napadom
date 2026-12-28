@@ -1,0 +1,24 @@
+const assert=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs");
+const code=fs.readFileSync("admin/admin.js","utf8");
+const part=code.slice(code.indexOf("let posterBusy="),code.indexOf("function renderHomeGallery"));
+const original={extra:"keep",items:[{id:"one",url:"https://example.com/a.mp4",title:"A",description:"desc"},{id:"two",url:"https://example.com/b.mp4",title:"B",poster_url:"https://example.com/old.jpg"}]};
+let saved,uploadCount=0,fail=false;
+const db={from(table){assert.equal(table,"zahrada_site_settings");return {select(field){assert.equal(field,"value");return {eq(k,v){assert.equal(k,"key");assert.equal(v,"home_videos");return {single:async()=>({data:{value:original}})}}}},update({value}){return {eq(k,v){assert.equal(k,"key");assert.equal(v,"home_videos");return {eq(k,v){assert.equal(k,"value");assert.deepEqual(JSON.parse(v),original);return {select(){return {single:async()=>{if(fail)return {error:new Error("conflict")};saved=JSON.parse(JSON.stringify(value));return {data:{value:saved}}}}}}}}}}}}}};
+const context=vm.createContext({URL,location:{origin:"https://example.com"},db,siteSettings:{},homeVideos:original.items,mediaLoaded:true,uploadMedia:async(file,prefix)=>{uploadCount++;assert.equal(prefix,"videos/posters");return "https://example.com/new.jpg"},selected:original.items[0],file:{}});
+vm.runInContext(part,context);
+(async()=>{
+const url=await vm.runInContext("persistVideoPoster(selected,file)",context);
+assert.equal(url,"https://example.com/new.jpg");assert.equal(uploadCount,1);
+assert.deepEqual(saved,{...original,items:[{...original.items[0],poster_url:url},original.items[1]]});
+assert.equal(original.items[0].poster_url,undefined);
+assert.equal(vm.runInContext("safeVideoMedia('javascript:alert(1)')",context),"");
+assert.equal(vm.runInContext("safeVideoMedia('https://example.com/x.jpg')",context),"https://example.com/x.jpg");
+context.selected={id:"missing",url:"https://example.com/missing"};
+await assert.rejects(vm.runInContext("persistVideoPoster(selected,file)",context));assert.equal(uploadCount,1);
+context.selected=original.items[0];fail=true;await assert.rejects(vm.runInContext("persistVideoPoster(selected,file)",context));assert.deepEqual(saved.items[1],original.items[1]);
+const html=fs.readFileSync("admin/index.html","utf8");assert.match(html,/<button class="nav-btn" data-view="videos">/);assert.match(html,/id="admin-app" class="admin-app" hidden/);
+const publicCode=fs.readFileSync("cms-public.js","utf8");const p=publicCode.slice(publicCode.indexOf("  if(videoRoot&&videos.length){"),publicCode.indexOf("\n}\n\nasync function loadPublishedPosts"));
+const videoRoot={innerHTML:"",querySelectorAll:()=>[]};const publicCtx=vm.createContext({videoRoot,videos:[{...original.items[0],poster_url:url},original.items[1],{title:"C",url:"https://example.com/c.mp4",poster_url:"javascript:alert(1)"}],location:{href:"https://example.com/"},URL,cmsEsc:s=>String(s??"").replace(/"/g,"&quot;")});
+vm.runInContext(p,publicCtx);assert.match(videoRoot.innerHTML,/poster="https:\/\/example\.com\/new\.jpg"/);assert.match(videoRoot.innerHTML,/preload="none"/);assert.match(videoRoot.innerHTML,/c\.mp4#t=0\.1/);assert.doesNotMatch(videoRoot.innerHTML,/javascript:/);
+console.log("Video poster tests passed: existing video retained, other records preserved, failure and invalid URL handling, public poster rendering.");
+})().catch(err=>{console.error(err);process.exitCode=1});

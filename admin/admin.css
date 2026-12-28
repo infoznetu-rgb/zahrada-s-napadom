@@ -344,3 +344,12 @@ html.admin-standalone body{background:#edf1ec}
 .post-thumb-placeholder{display:block;font-size:.57rem;line-height:1.15;text-align:center;font-weight:650;padding:4px;overflow-wrap:normal}
 .post-thumb-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 .post-thumb-frame.has-image .post-thumb-placeholder{visibility:hidden}.post-thumb-frame.has-image .post-thumb-image{opacity:1}
+
+/* Home video posters */
+#home-videos-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+#home-videos-list .admin-home-video{align-content:start;min-width:0}
+.poster-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.poster-preview{aspect-ratio:16/9;background:#e5eee2;border-radius:12px;display:grid;place-items:center;overflow:hidden;color:#526457;text-align:center}
+.poster-preview img{width:100%;height:100%;object-fit:contain;display:block}
+.poster-preview [hidden]{display:none!important}
+#home-videos-list .poster-status{font-size:.92rem;min-height:2em}
