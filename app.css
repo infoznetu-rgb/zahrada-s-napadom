@@ -911,3 +911,41 @@
 .mobile-nav>button.app-install-menu-link:focus-visible{outline:3px solid #b77935;outline-offset:2px}
 html[data-garden-theme="dark"] .mobile-nav>button.app-install-menu-link{background:#294638;color:#e5eee5;border-color:#496455}
 @media(display-mode:standalone){.mobile-nav>button.app-install-menu-link{display:none!important}}
+
+/* Refined motion: compositor-friendly, no constantly animated layers. */
+@media(prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-old(root){animation:detail-page-out .15s ease both}
+  ::view-transition-new(root){animation:detail-page-in .23s ease both}
+  @keyframes detail-page-out{to{opacity:0}}
+  @keyframes detail-page-in{from{opacity:0}to{opacity:1}}
+  .home-page .cinema-enter .section-head h2{animation:detail-heading-in .65s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes detail-heading-in{from{transform:translateY(12px)}to{transform:none}}
+  .home-page .atelier-button,.home-page .section-video-toggle{transition:transform .18s ease,background-color .18s ease}
+  .home-page .atelier-button:active,.home-page .section-video-toggle:active{transform:scale(.97)}
+  @media(hover:hover) and (pointer:fine){
+    .home-page #obsah .visual-stories-grid>a{transition:transform .34s cubic-bezier(.2,.7,.2,1),box-shadow .34s ease}
+    .home-page #obsah .visual-stories-grid>a:hover{transform:perspective(1000px) rotateY(-2deg) rotateX(1deg) translateY(-4px);box-shadow:0 16px 36px #193b2e33;z-index:2}
+    .idea-gallery-card a{display:block;overflow:hidden;border-radius:inherit}
+    .idea-gallery-card img{transition:transform .4s ease}
+    .idea-gallery-card a:hover img{transform:scale(1.055)}
+  }
+}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}}
+/* The video remains a static tinted scene until an eligible or explicit play. */
+.home-page #videa .section-video-scene{position:relative;isolation:isolate;overflow:hidden;padding:clamp(20px,4vw,36px);border:1px solid #6c907866;border-radius:20px;background:radial-gradient(ellipse at 90% 5%,#547d53 0,transparent 58%),linear-gradient(135deg,#102e24,#183f32);color:#fff}
+.home-page #videa .section-video-scene>div{position:relative;z-index:1}
+.home-page #videa .section-video-scene h2,.home-page #videa .section-video-scene p,.home-page #videa .section-video-scene .kicker,.home-page #videa .section-video-scene .section-index{color:#fff}
+.section-video-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;z-index:0}
+.video-background-playing .section-video-backdrop{opacity:.34}
+.section-video-toggle{position:relative;z-index:1;justify-self:start;align-self:start;min-height:44px;padding:8px 14px;border:1px solid #b0c9b4;border-radius:999px;background:#102e24;color:#fff;font:700 .85rem/1.3 system-ui,sans-serif;cursor:pointer}
+.section-video-toggle:focus-visible{outline:3px solid #e6d39a;outline-offset:3px}
+.detail-photo-dialog{box-sizing:border-box;width:min(94vw,1040px);max-width:94vw;max-height:92dvh;border:1px solid #8da597;border-radius:16px;background:#142b22;color:#fff;padding:12px;overflow:auto}
+.detail-photo-dialog::backdrop{background:#07150ee8}
+.detail-photo-toolbar{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.detail-photo-toolbar button{min-height:44px;min-width:44px;padding:7px 12px;border:1px solid #809b88;border-radius:24px;color:#fff;background:#233f30;font:700 .9rem system-ui;cursor:pointer}
+.detail-photo-toolbar button:disabled{opacity:.4}
+.detail-photo-scroll{max-height:70dvh;overflow:auto;overscroll-behavior:contain}
+.detail-photo-scroll img{display:block;width:100%;max-height:65dvh;object-fit:contain;margin:auto}
+.detail-photo-dialog.detail-zoomed .detail-photo-scroll img{width:180%;max-width:none;max-height:none;object-fit:unset}
+.detail-photo-dialog p{margin:8px 0 0;text-align:center;color:#e3e8df}
