@@ -115,7 +115,7 @@ function setSidebarOpen(open){
   document.body.classList.toggle("admin-menu-open",open);
 }
 function activateView(name){
-  if(!["dashboard","analytics","posts","editor","gallery","media"].includes(name))return;
+  if(!["dashboard","analytics","posts","editor","gallery","media","videos"].includes(name))return;
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
   document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===name&&!b.dataset.scrollTarget));
   setSidebarOpen(false);
@@ -498,56 +498,101 @@ $("#settings-form").addEventListener("submit",async(e)=>{
   setSave("Stránka uložená");
 });
 
+
+let posterBusy=false;
+const posterObjectUrls=new Set();
+function safeVideoMedia(value){
+  if(!value)return "";
+  try{const u=new URL(String(value),location.origin);return u.protocol==="https:"?u.href:""}catch{return ""}
+}
+function canvasPoster(source,w,h){
+  if(!w||!h)throw new Error("Obrázok zatiaľ nie je pripravený.");
+  const canvas=document.createElement("canvas"),scale=Math.min(1,1280/Math.max(w,h));
+  canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+  canvas.getContext("2d").drawImage(source,0,0,canvas.width,canvas.height);
+  return new Promise((resolve,reject)=>{
+    try{canvas.toBlob(blob=>blob?resolve(new File([blob],"nahlad.jpg",{type:"image/jpeg"})):reject(new Error("Náhľad sa nepodarilo vytvoriť.")),"image/jpeg",.88)}
+    catch(error){reject(error)}
+  });
+}
+async function posterFromPhoto(file){
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>12*1024*1024)throw new Error("Použi JPG, PNG alebo WebP do 12 MB.");
+  const url=URL.createObjectURL(file);
+  try{
+    const img=new Image();
+    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error("Fotografiu sa nepodarilo otvoriť."));img.src=url});
+    return await canvasPoster(img,img.naturalWidth,img.naturalHeight);
+  }finally{URL.revokeObjectURL(url)}
+}
+function videoWithPoster(settings,selected,poster){
+  const items=Array.isArray(settings?.items)?settings.items:[];
+  const matches=items.filter(v=>selected.id?v.id===selected.id&&v.url===selected.url:v.url===selected.url);
+  if(matches.length!==1)throw new Error("Video sa medzitým zmenilo. Obnov administráciu.");
+  return {...settings,items:items.map(v=>v===matches[0]?{...v,poster_url:poster}:v)};
+}
+async function persistVideoPoster(selected,file){
+  const {data:row,error}=await db.from("zahrada_site_settings").select("value").eq("key","home_videos").single();
+  if(error)throw error;
+  videoWithPoster(row.value,selected,"");
+  const url=await uploadMedia(file,"videos/posters");
+  const next=videoWithPoster(row.value,selected,url);
+  const {data,error:saveError}=await db.from("zahrada_site_settings").update({value:next}).eq("key","home_videos").eq("value",JSON.stringify(row.value)).select("value").single();
+  if(saveError||!data)throw saveError||new Error("Nastavenia sa medzitým zmenili. Obnov administráciu.");
+  siteSettings.home_videos=data.value;homeVideos=data.value.items;mediaLoaded=false;
+  return url;
+}
 function renderHomeVideos(){
   const box=$("#home-videos-list");
   if(!box)return;
+  for(const url of posterObjectUrls)URL.revokeObjectURL(url);
+  posterObjectUrls.clear();
   if(!homeVideos.length){box.innerHTML='<div class="empty">Zatiaľ tu nie sú žiadne videá.</div>';return}
-  box.innerHTML=homeVideos.map((v,i)=>`<article class="admin-home-video">
-    <video src="${esc(v.url)}" controls preload="metadata"></video>
+  box.innerHTML=homeVideos.map((v,i)=>`<article class="admin-home-video" data-poster-card="${i}">
     <div><strong>${esc(v.title||"Video")}</strong><p>${esc(v.description||"")}</p></div>
-    <div class="admin-video-actions">
-      <button type="button" class="mini-btn" data-video-up="${i}" ${i===0?"disabled":""}>↑</button>
-      <button type="button" class="mini-btn" data-video-down="${i}" ${i===homeVideos.length-1?"disabled":""}>↓</button>
-      <button type="button" class="mini-btn danger-mini" data-video-remove="${i}">Odstrániť</button>
+    <video src="${esc(safeVideoMedia(v.url))}" crossorigin="anonymous" controls playsinline preload="none" aria-label="Video na výber záberu"></video>
+    <p>Prehraj video, zastav ho na obľúbenom zábere a vyber ho ako náhľad.</p>
+    <div class="poster-controls">
+      <button type="button" class="btn ghost" data-capture-poster>Vybrať aktuálny záber</button>
+      <label class="upload-btn">Vybrať fotografiu<input type="file" data-poster-file accept="image/jpeg,image/png,image/webp"></label>
     </div>
+    <div class="poster-preview"><img alt="Náhľad videa" ${safeVideoMedia(v.poster_url)?'src="'+esc(safeVideoMedia(v.poster_url))+'"':'hidden'}><span ${safeVideoMedia(v.poster_url)?'hidden':''}>Zatiaľ bez náhľadu</span></div>
+    <p class="poster-status" role="status">${v.poster_url?"Uložený náhľad":"Vyber obrázok alebo záber z videa."}</p>
+    <button type="button" class="btn primary" data-save-poster disabled>Uložiť náhľad</button>
   </article>`).join("");
-  box.querySelectorAll("[data-video-up]").forEach(b=>b.addEventListener("click",()=>moveHomeVideo(Number(b.dataset.videoUp),-1)));
-  box.querySelectorAll("[data-video-down]").forEach(b=>b.addEventListener("click",()=>moveHomeVideo(Number(b.dataset.videoDown),1)));
-  box.querySelectorAll("[data-video-remove]").forEach(b=>b.addEventListener("click",()=>removeHomeVideo(Number(b.dataset.videoRemove))));
-}
-
-async function saveHomeVideos(message="Videá uložené"){
-  const {error}=await db.from("zahrada_site_settings").upsert([{key:"home_videos",value:{items:homeVideos}}],{onConflict:"key"});
-  if(error){alert("Videá sa nepodarilo uložiť: "+error.message);setSave("Chyba");return false}
-  siteSettings.home_videos={items:homeVideos};
-  renderHomeVideos();setSave(message);return true;
-}
-
-async function moveHomeVideo(index,delta){
-  const next=index+delta;if(next<0||next>=homeVideos.length)return;
-  [homeVideos[index],homeVideos[next]]=[homeVideos[next],homeVideos[index]];
-  await saveHomeVideos();
-}
-
-async function removeHomeVideo(index){
-  if(!confirm("Odstrániť toto video zo stránky? Súbor zostane v knižnici médií."))return;
-  homeVideos.splice(index,1);await saveHomeVideos("Video odstránené zo stránky");
-}
-
-$("#home-video-add").addEventListener("click",async()=>{
-  const file=$("#home-video-file").files?.[0];
-  const title=$("#home-video-title").value.trim();
-  if(!file){alert("Najprv vyber video.");return}
-  try{
-    setSave("Nahrávam video…");
-    const url=await uploadMedia(file,"videos/home");
-    homeVideos.push({id:crypto.randomUUID(),title:title||file.name,description:$("#home-video-description").value.trim(),url});
-    if(await saveHomeVideos("Video pridané")){
-      $("#home-video-title").value="";$("#home-video-description").value="";$("#home-video-file").value="";
-      mediaLoaded=false;
+  box.querySelectorAll("[data-poster-card]").forEach(card=>{
+    const selected=homeVideos[Number(card.dataset.posterCard)],video=card.querySelector("video"),image=card.querySelector(".poster-preview img"),placeholder=card.querySelector(".poster-preview span"),status=card.querySelector(".poster-status"),save=card.querySelector("[data-save-poster]"),fileInput=card.querySelector("[data-poster-file]"),capture=card.querySelector("[data-capture-poster]");
+    let file=null,localUrl="";
+    function preview(next){
+      if(localUrl){URL.revokeObjectURL(localUrl);posterObjectUrls.delete(localUrl)}
+      file=next;localUrl=URL.createObjectURL(next);posterObjectUrls.add(localUrl);
+      image.src=localUrl;image.hidden=false;placeholder.hidden=true;save.disabled=false;status.textContent="Náhľad pripravený. Ulož ho, ak sa ti páči.";
     }
-  }catch(err){alert("Video sa nepodarilo nahrať: "+err.message);setSave("Chyba")}
-});
+    image.addEventListener("error",()=>{image.hidden=true;placeholder.hidden=false;placeholder.textContent="Náhľad sa nepodarilo načítať."});
+    async function prepare(action){
+      fileInput.disabled=capture.disabled=save.disabled=true;
+      try{preview(await action())}catch(error){status.textContent=error.message||"Náhľad sa nepodarilo vytvoriť. Skús vlastnú fotografiu."}
+      finally{fileInput.disabled=capture.disabled=false;save.disabled=!file}
+    }
+    fileInput.addEventListener("change",()=>{const f=fileInput.files?.[0];fileInput.value="";if(f)prepare(()=>posterFromPhoto(f))});
+    capture.addEventListener("click",()=>prepare(async()=>{
+      if(video.readyState<2||video.seeking)throw new Error("Najskôr prehraj video a počkaj na zobrazenie záberu.");
+      video.pause();
+      try{return await canvasPoster(video,video.videoWidth,video.videoHeight)}
+      catch{throw new Error("Záber sa nepodarilo zachytiť. Použi vlastnú fotografiu.")}
+    }));
+    save.addEventListener("click",async()=>{
+      if(!file||posterBusy||app.hidden)return;
+      posterBusy=true;save.disabled=fileInput.disabled=capture.disabled=true;status.textContent="Ukladám náhľad…";setSave("Ukladám náhľad…");
+      try{
+        const url=await persistVideoPoster(selected,file);
+        if(localUrl){URL.revokeObjectURL(localUrl);posterObjectUrls.delete(localUrl);localUrl=""}
+        image.src=url;image.hidden=false;placeholder.hidden=true;file=null;
+        status.textContent="Náhľad uložený. Obnov verejnú stránku.";setSave("Náhľad uložený");
+      }catch(error){status.textContent="Uloženie zlyhalo: "+(error.message||"Skús znova.");setSave("Chyba")}
+      finally{posterBusy=false;fileInput.disabled=capture.disabled=false;save.disabled=!file}
+    });
+  });
+}
 
 function renderHomeGallery(){
   const box=$("#home-gallery-list");
