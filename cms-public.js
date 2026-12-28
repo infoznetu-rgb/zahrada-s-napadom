@@ -138,18 +138,17 @@ async function loadSiteSettings(){
     videoRoot.innerHTML=videos.map((v,i)=>{
       const poster=safePoster(v.poster_url);
       return `<article class="video-card cms-video-card">
-      <div class="cms-video-preview" style="position:relative;aspect-ratio:16/9;background:#183c32;border-radius:12px;overflow:hidden"><video controls preload="${poster?"none":"metadata"}" playsinline src="${cmsEsc(v.url||"")}${poster?"":"#t=0.1"}" ${poster?'poster="'+cmsEsc(poster)+'"':""} aria-label="${cmsEsc(v.title||"Video")}" style="display:block;width:100%;height:100%;object-fit:contain"></video><button type="button" class="cms-preview-play" aria-label="Prehrať video: ${cmsEsc(v.title||"Video")}" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid #fff9;border-radius:50%;width:54px;height:54px;background:#173c32d9;color:white;font-size:23px;cursor:pointer">▶</button></div>
+      <div class="cms-video-preview" style="position:relative;aspect-ratio:16/9;background:#183c32;border-radius:12px;overflow:hidden"><video controls preload="${poster?"none":"metadata"}" playsinline src="${cmsEsc(v.url||"")}${poster?"":"#t=0.1"}" ${poster?'poster="'+cmsEsc(poster)+'"':""} aria-label="${cmsEsc(v.title||"Video")}" style="display:block;width:100%;height:100%;object-fit:contain"></video></div>
       <p class="cms-video-status" role="status" hidden></p>
       <small class="cms-video-no">${String(i+1).padStart(2,"0")} · VIDEO</small>
       <h3>${cmsEsc(v.title||"Video")}</h3>
       <p>${cmsEsc(v.description||"")}</p>
     </article>`}).join("");
     videoRoot.querySelectorAll(".cms-video-card").forEach(card=>{
-      const video=card.querySelector("video"),button=card.querySelector(".cms-preview-play"),status=card.querySelector(".cms-video-status");
-      const failed=()=>{status.hidden=false;status.textContent="Video sa nepodarilo prehrať. Skús to znova.";button.style.display=""};
-      video.addEventListener("playing",()=>{button.style.display="none";status.hidden=true});
+      const video=card.querySelector("video"),status=card.querySelector(".cms-video-status");
+      const failed=()=>{status.hidden=false;status.textContent="Video sa nepodarilo prehrať. Skús to znova."};
+      video.addEventListener("playing",()=>{status.hidden=true});
       video.addEventListener("error",failed);
-      button.addEventListener("click",()=>{status.hidden=true;video.play().catch(failed)});
     });
   }
 }
