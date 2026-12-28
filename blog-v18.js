@@ -174,6 +174,7 @@ function setCategory(category,{updateUrl=true}={}){
     const active=btn.dataset.blogFilter===blogState.activeCategory;
     btn.classList.toggle("is-active",active);
     btn.setAttribute("aria-pressed",String(active));
+    if(active) {const details=btn.closest("details");if(details)details.open=true;}
   });
 
   renderVisiblePosts();
@@ -195,12 +196,10 @@ function renderFilters(){
     <span>Všetko</span><b>${blogState.posts.length}</b>
   </button>`;
 
-  const categoryButtons=categories.map(([name,count])=>`
-    <button type="button" class="blog-filter-chip" data-blog-filter="${blogEsc(name)}" aria-pressed="false">
-      <span>${blogEsc(name)}</span><b>${count}</b>
-    </button>`).join("");
-
-  filters.innerHTML=allButton+categoryButtons;
+  const primary=categories.slice(0,7);
+  const rest=categories.slice(7);
+  const chip=([name,count])=>`<button type="button" class="blog-filter-chip" data-blog-filter="${blogEsc(name)}" aria-pressed="false"><span>${blogEsc(name)}</span><b>${count}</b></button>`;
+  filters.innerHTML=allButton+primary.map(chip).join("")+(rest.length?`<details class="extra-categories"><summary>Ďalšie témy (${rest.length})</summary><div>${rest.map(chip).join("")}</div></details>`:"");
 
   filters.onclick=event=>{
     const button=event.target.closest("[data-blog-filter]");
