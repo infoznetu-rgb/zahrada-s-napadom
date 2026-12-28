@@ -62,7 +62,7 @@
   if(error||!Array.isArray(data))return;
   const esc=s=>String(s||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
   target.innerHTML=data.map(p=>{
-    const tags=Array.isArray(p.tags)?p.tags.slice(0,3):[];
+    const tags=Array.isArray(p.tags)?p.tags.filter(t=>t!=='__manual_publication').slice(0,3):[];
     return '<a class="workshop-card" href="/prispevok.html?slug='+encodeURIComponent(p.slug)+'">'+
       (p.cover_url?'<img src="'+esc(p.cover_url)+'" alt="'+esc(p.title)+'" loading="lazy">':'')+
       '<div class="workshop-copy"><span class="workshop-label">NÁŠ PROJEKT · DIELŇA S NÁPADOM</span><h2>'+esc(p.title)+'</h2>'+

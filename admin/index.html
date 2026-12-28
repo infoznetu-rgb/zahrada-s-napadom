@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="bazar.css?v=2"><link rel="stylesheet" href="community-submissions-admin.css?v=1">
   <link rel="stylesheet" href="bazar-import.css?v=2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="admin.js?v=20261228-video-posters" defer></script>
+  <script src="admin.js?v=20261228-publishing" defer></script>
   <script src="admin-pwa.js?v=20261226" defer></script>
 </head>
 <body>
@@ -61,16 +61,16 @@
         <nav>
           <button class="nav-btn active" data-view="dashboard">Prehľad</button>
           <button class="nav-btn" data-view="analytics">Štatistiky</button>
-          <button hidden class="nav-btn" data-view="radar">🌿 Záhradný radar</button>
-          <button hidden class="nav-btn" data-view="opory-interest">🌸 Záujem o opory <span id="opory-nav-count" hidden></span></button>
+          <button class="nav-btn" data-view="radar">🌿 Záhradný radar</button>
+          <button class="nav-btn" data-view="opory-interest">🌸 Záujem o opory <span id="opory-nav-count" hidden></span></button>
           <button class="nav-btn" data-view="posts">Príspevky</button>
           <button class="nav-btn" data-view="editor" data-new-post="1">+ Nový príspevok</button>
-          <button class="nav-btn" data-view="videos">Videá · náhľady</button>
+          <button class="nav-btn" data-view="videos">Videá</button>
           <button class="nav-btn" data-view="gallery">Galéria</button>
-          <button hidden class="nav-btn" data-view="comments">Komentáre</button>
-          <button hidden class="nav-btn" data-view="community-submissions">💡 Nápady komunity <span id="community-submissions-nav-count" hidden></span></button>
+          <button class="nav-btn" data-view="comments">Komentáre</button>
+          <button class="nav-btn" data-view="community-submissions">💡 Nápady komunity <span id="community-submissions-nav-count" hidden></span></button>
           <button hidden class="nav-btn" data-view="contest">🎁 Súťaž</button>
-          <button hidden class="nav-btn" data-view="settings">Upraviť stránku</button>
+          <button class="nav-btn" data-view="settings">Upraviť stránku</button>
           <button class="nav-btn" data-view="media">Médiá</button>
           <button hidden class="nav-btn" data-view="bazar">Bazár</button>
           <button hidden class="nav-btn" data-view="bazar" data-scroll-target="bazar-import-panel">⬆ Import Excelu</button>
@@ -90,7 +90,7 @@
         </header>
 
         <section id="view-dashboard" class="view active">
-          <div class="admin-review-notice" role="note"><strong>Verejný web je chránený počas kontroly AdSense.</strong><p>Tu môžeš pripravovať koncepty a fotografie. Uloženie do databázy nemení živý web. Na verejnom webe ostáva iba skontrolovaný výber.</p><a href="/" target="_blank" rel="noopener">Otvoriť verejný web ↗</a></div>
+          <div class="admin-review-notice" role="note"><strong>Ručné publikovanie je opäť dostupné.</strong><p>Priprav koncept alebo ho zverejni priamo na webe. Existujúce statické články zostávajú zachované a starý archivovaný obsah sa nezverejní automaticky.</p><a href="/" target="_blank" rel="noopener">Otvoriť verejný web ↗</a></div>
           <div class="view-head"><div><p class="eyebrow">PREHĽAD</p><h2>Tvoj web na jednom mieste</h2></div><button class="btn primary" data-new-post="1">+ Nový príspevok</button></div>
           <div class="stats">
             <article><span>Na verejnom webe</span><strong id="stat-published">–</strong></article>
@@ -234,7 +234,7 @@
               </div>
               <label>Krátky úvod<textarea id="post-excerpt" rows="3" placeholder="Krátky text, ktorý sa zobrazí na titulke."></textarea></label>
               <label>Text príspevku<textarea id="post-content" rows="14" placeholder="Napíš celý príbeh, postup alebo poznámky. Pri recepte použi nižšie uvedený formát."></textarea></label>
-              <p class="muted" style="margin-top:-8px">Recept pridaj ako typ <strong>Blog</strong> a kategóriu <strong>Recepty zo záhrady</strong>. Do textu môžeš skopírovať: PORCIE: 4 · PRÍPRAVA: 15 min · VARENIE: 20 min · SUROVINY: (každá na samostatnom riadku) · POSTUP: (číslované kroky).</p>
+              <p class="muted" style="margin-top:-8px">Recepty môžeš zatiaľ pripravovať ako koncepty; ich verejná sekcia zostáva pozastavená.</p>
             </div>
 
             <aside class="editor-side">
@@ -259,10 +259,10 @@
               </div>
 
               <div class="panel publish-box">
-                <p class="muted">Koncepty sa ukladajú do pôvodnej databázy. Priame publikovanie je pozastavené, aby sa zachoval obsah kontrolovaný AdSense.</p>
+                <p class="muted">Koncept zostane súkromný. Tlačidlom Zverejniť sa príspevok vrátane fotografií a videí zobrazí na webe.</p>
                 <div class="status-line"><span>Stav</span><strong id="current-status">Koncept</strong></div>
-                <button id="save-draft-btn" class="btn primary full" type="button">Uložiť koncept</button>
-                <button id="publish-btn" class="btn primary full" type="button" disabled hidden>Publikovanie pozastavené</button>
+                <button id="save-draft-btn" class="btn ghost full" type="button">Uložiť koncept</button>
+                <button id="publish-btn" class="btn primary full" type="button">Zverejniť</button>
                 <button id="delete-post-btn" class="danger-btn" type="button" hidden>Vymazať príspevok</button>
               </div>
             </aside>
@@ -436,17 +436,17 @@
             <a class="btn ghost" href="../index.html#videa" target="_blank" rel="noopener">Pozrieť sekciu ↗</a>
           </div>
           <div class="panel">
-              <p class="muted">Vyber fotografiu z telefónu alebo záber z existujúceho videa. Zmení sa iba náhľad videa na titulnej stránke. Fotografie budú verejné.</p>
+              <form id="home-video-add" class="editor-main"><h3>Pridať video</h3><label>Názov<input name="title" type="text" required maxlength="200"></label><label>Popis<textarea name="description" rows="2"></textarea></label><label>Video (MP4 alebo WebM, do 100 MB)<input name="file" type="file" accept="video/mp4,video/webm" required></label><button class="btn primary" type="submit">Pridať a zverejniť video</button><p id="home-video-add-status" role="status" class="muted"></p></form><hr><p class="muted">Uprav názov, popis a poradie videí. Vyber vlastnú fotografiu alebo záber z videa ako náhľad.</p>
               <div id="home-videos-list" class="admin-video-list"></div>
             </div>
           </section>
 
         <section id="view-gallery" class="view"><form id="workshop-project" class="panel editor-main" hidden><h2>Pridať výrobok do fotogalérie dielne</h2><label>Názov výrobku<input required name="title" maxlength="150"></label><label>Kategória<select name="group"><option>Hojdacie lavičky</option><option>Stoly a lavice</option><option>Opory</option><option>Voliéry a koterce</option><option>Doplnky</option><option>Ďalšie výrobky</option></select></label><label>Popis<textarea required name="caption" rows="3"></textarea></label><label>Fotografie (prvá bude titulná)<input required type="file" name="photos" multiple accept="image/jpeg,image/png,image/webp"></label><button class="btn primary">Zverejniť výrobok</button><output aria-live="polite"></output><a href="/fotogaleria/">Otvoriť fotogalériu dielne</a></form>
           <div class="view-head">
-            <div><p class="eyebrow">GALÉRIA</p><h2>Príprava fotogalérie</h2><p class="muted">Fotografie a popisy uložené tu nemenia verejnú fotogalériu. Použi len fotografie určené na zverejnenie.</p></div>
-            <a class="btn ghost" href="/fotogaleria/" target="_blank" rel="noopener">Verejná fotogaléria ↗</a>
+            <div><p class="eyebrow">GALÉRIA</p><h2>Galéria nápadov</h2><p class="muted">Fotografie sa po uložení zobrazia v galérii nápadov na webe. Použi len fotografie určené na zverejnenie.</p></div>
+            <a class="btn ghost" href="/galeria.html" target="_blank" rel="noopener">Verejná galéria nápadov ↗</a>
           </div>
-          <div class="panel editor-main">
+          <div class="panel editor-main"><p><button class="btn ghost" type="button" data-new-project>+ Pridať projekt z dielne</button></p>
             <div class="two-cols">
               <label>Nadpis galérie<input id="home-gallery-title" type="text" placeholder="Galéria nápadov"></label>
               <label>Krátky podnadpis<input id="home-gallery-kicker" type="text" placeholder="DETAILY · VÝROBA · VÝSLEDOK"></label>

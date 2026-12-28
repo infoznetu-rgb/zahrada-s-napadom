@@ -115,7 +115,7 @@ function setSidebarOpen(open){
   document.body.classList.toggle("admin-menu-open",open);
 }
 function activateView(name){
-  if(!["dashboard","analytics","posts","editor","gallery","media","videos"].includes(name))return;
+  if(!["dashboard","analytics","posts","editor","gallery","media","videos","settings","radar","opory-interest","comments","community-submissions","workshop-images"].includes(name))return;
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
   document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===name&&!b.dataset.scrollTarget));
   setSidebarOpen(false);
@@ -131,6 +131,8 @@ function activateView(name){
   if(name==="contest"&&!contestLoaded)loadContestAdmin();
 }
 document.addEventListener("click",(e)=>{
+  const projectBtn=e.target.closest("[data-new-project]");
+  if(projectBtn&&!app.hidden){openEditor();$("#post-content-type").value="project";$("#post-category").value="Dielňa s nápadom";return}
   const newBtn=e.target.closest("[data-new-post]");
   if(newBtn&&!app.hidden){openEditor();return}
   const viewBtn=e.target.closest("[data-view]");
@@ -154,6 +156,9 @@ async function loadAll(){
   if(results.some(r=>r.status==="rejected"||r.value===false))setSave("Niektoré údaje nedostupné");else setSave("Pripravené");
 }
 
+const MANUAL_PUBLICATION_TAG="__manual_publication";
+let catalogReady=false;
+function isManualPublication(p){return p.status==="published"&&Array.isArray(p.tags)&&p.tags.includes(MANUAL_PUBLICATION_TAG)}
 async function loadPosts(){
   const [records,catalog]=await Promise.allSettled([
     db.from("zahrada_posts").select("*").order("created_at",{ascending:false}),
@@ -161,7 +166,8 @@ async function loadPosts(){
   ]);
   const dbOk=records.status==="fulfilled"&&!records.value.error;
   const catalogOk=catalog.status==="fulfilled"&&Array.isArray(catalog.value);
-  const stored=dbOk?records.value.data||[]:[];
+  catalogReady=catalogOk;
+  const stored=dbOk?(records.value.data||[]).map(p=>({...p,_manual:isManualPublication(p)})):[];
   const reviewed=catalogOk?catalog.value.map(p=>({...p,id:"public:"+p.slug,status:"published",_reviewed:true,_staticSeo:p.content_type==="blog",_staticArticle:p.content_type==="project"})):[];
   posts=[...reviewed,...stored].sort((a,b)=>String(b.published_at||b.created_at||"").localeCompare(String(a.published_at||a.created_at||"")));
   renderStats();
@@ -172,10 +178,10 @@ async function loadPosts(){
 }
 
 function renderStats(){
-  $("#stat-published").textContent=posts.filter(p=>p._reviewed).length;
+  $("#stat-published").textContent=posts.filter(p=>p._reviewed||p._manual).length;
   $("#stat-drafts").textContent=posts.filter(p=>p.status==="draft").length;
   $("#stat-total").textContent=posts.length;
-  const reviewed=posts.filter(p=>p._reviewed);
+  const reviewed=posts.filter(p=>p._reviewed||p._manual);
   renderPostRows($("#recent-posts"),(reviewed.length?reviewed:posts).slice(0,5));
 }
 
@@ -191,7 +197,7 @@ function renderPosts(){
  const q=$("#post-search").value.trim().toLocaleLowerCase("sk"),status=$("#post-filter").value,category=$("#post-category-filter").value,type=$("#post-type-filter").value,sort=$("#post-sort").value;
  const filtered=posts.filter(p=>{
   const searchable=[p.title,p.category,p.slug,p.excerpt].map(v=>String(v||"")).join(" ").toLocaleLowerCase("sk");
-  return (status==="all"||(status==="public"&&p._reviewed)||(status==="draft"&&!p._reviewed&&p.status==="draft")||(status==="legacy"&&!p._reviewed&&p.status==="published"))&&(category==="all"||String(p.category||"Nezaradené").trim()===category)&&(type==="all"||(type==="static"?Boolean(p._reviewed):type==="project"?p.content_type==="project":p.content_type==="blog"))&&(!q||searchable.includes(q));
+  return (status==="all"||(status==="public"&&(p._reviewed||p._manual))||(status==="draft"&&!p._reviewed&&p.status==="draft")||(status==="legacy"&&!p._reviewed&&!p._manual&&p.status==="published"))&&(category==="all"||String(p.category||"Nezaradené").trim()===category)&&(type==="all"||(type==="static"?Boolean(p._reviewed):type==="project"?p.content_type==="project":p.content_type==="blog"))&&(!q||searchable.includes(q));
  }).sort((a,b)=>{
   if(status==="all"&&Boolean(a._reviewed)!==Boolean(b._reviewed))return a._reviewed?-1:1;
   if(sort==="title")return String(a.title||"").localeCompare(String(b.title||""),"sk");
@@ -225,15 +231,15 @@ function renderPostRows(container,list){
   if(!list.length){container.innerHTML='<div class="empty">Zatiaľ tu nie sú žiadne príspevky.</div>';return}
   container.innerHTML=list.map(p=>{
     const reviewed=Boolean(p._reviewed);
-    const status=reviewed?"Na verejnom webe":p.status==="published"?"Starší záznam databázy":"Koncept";
+    const status=reviewed?"Na verejnom webe":p._manual?"Zverejnené":p.status==="published"?"Starší záznam databázy":"Koncept";
     const typeLabel=p.content_type==="blog"?"Blog":"Projekt";
     const cover=String(p.cover_url||"");
     const safeCover=cover.startsWith("/")&&!cover.startsWith("//")||/^https:\/\//i.test(cover);
     const publicLink=reviewed&&typeof p.url==="string"&&p.url.startsWith("/")&&!p.url.startsWith("//");
     return `<article class="post-row">
       <div class="post-thumb post-thumb-frame"><span class="post-thumb-placeholder">Bez náhľadu</span>${safeCover?`<img class="post-thumb-image" src="${esc(cover)}" alt="" loading="lazy" decoding="async">`:""}</div>
-      <div class="post-meta"><h4>${esc(p.title)}</h4><p>${typeLabel} · ${esc(p.category)} · <span class="badge ${reviewed?"published":"draft"}">${status}</span></p></div>
-      <div class="post-actions">${publicLink?`<a class="mini-btn" href="${esc(p.url)}" target="_blank" rel="noopener">Pozrieť web</a>`:`<button class="mini-btn" data-edit-id="${esc(p.id)}" type="button">Upraviť</button>`}</div>
+      <div class="post-meta"><h4>${esc(p.title)}</h4><p>${typeLabel} · ${esc(p.category)} · <span class="badge ${reviewed||p._manual?"published":"draft"}">${status}</span></p></div>
+      <div class="post-actions">${publicLink?`<a class="mini-btn" href="${esc(p.url)}" target="_blank" rel="noopener">Pozrieť web</a>`:`${p._manual?`<a class="mini-btn" href="/prispevok.html?slug=${encodeURIComponent(p.slug)}" target="_blank" rel="noopener">Pozrieť web</a>`:""}<button class="mini-btn" data-edit-id="${esc(p.id)}" type="button">Upraviť</button>`}</div>
     </article>`;
   }).join("");
   container.querySelectorAll(".post-thumb-image").forEach(bindPostThumbnail);
@@ -286,13 +292,18 @@ function openEditor(id=null){
   $("#post-title").value=currentPost?.title||"";
   $("#post-slug").value=currentPost?.slug||"";
   $("#post-content-type").value=currentPost?.content_type||"project";
-  $("#post-category").value=currentPost?.category||"Záhrada";
-  $("#post-tags").value=Array.isArray(currentPost?.tags)?currentPost.tags.join(", "):"";
+  const category=currentPost?.category||"Záhrada",categorySelect=$("#post-category");
+  if(![...categorySelect.options].some(option=>option.value===category))categorySelect.add(new Option(category,category));
+  categorySelect.value=category;
+  $("#post-tags").value=Array.isArray(currentPost?.tags)?currentPost.tags.filter(t=>t!==MANUAL_PUBLICATION_TAG).join(", "):"";
+  if(currentPost)$("#post-slug").dataset.touched="1";else delete $("#post-slug").dataset.touched;
   $("#post-excerpt").value=currentPost?.excerpt||"";
   $("#post-content").value=currentPost?.content||"";
   $("#post-cover-url").value=currentPost?.cover_url||"";
   $("#editor-title").textContent=currentPost?"Upraviť príspevok":"Nový príspevok";
-  $("#current-status").textContent=currentPost?.status==="published"?"Starší záznam databázy":"Koncept";
+  $("#current-status").textContent=currentPost?._manual?"Zverejnené":currentPost?.status==="published"?"Starší záznam databázy":"Koncept";
+  $("#publish-btn").textContent=currentPost?._manual?"Uložiť a aktualizovať web":"Zverejniť";
+  $("#save-draft-btn").textContent=currentPost?.status==="published"?"Stiahnuť do konceptu":"Uložiť koncept";
   $("#delete-post-btn").hidden=!currentPost;
   renderCover();
   renderGallery();
@@ -376,25 +387,35 @@ $("#post-video-files").addEventListener("change",async(e)=>{
   e.target.value="";
 });
 
+let postSaving=false;
 async function savePost(status){
-  if(app.hidden||status!=="draft")return;
-  if(currentPost?.status==="published"&&!confirm("Uložiť starší databázový záznam ako koncept? Verejný web to nezmení."))return;
+  if(app.hidden||!["draft","published"].includes(status)||postSaving)return;
+  if(status==="draft"&&currentPost?.status==="published"&&!confirm("Stiahnuť tento databázový príspevok z verejného webu a uložiť ako koncept?"))return;
   const title=$("#post-title").value.trim();
   const slug=slugify($("#post-slug").value||title);
+  if(currentPost?._manual&&slug!==currentPost.slug){alert("Adresa zverejneného príspevku musí zostať rovnaká, aby fungovali existujúce odkazy.");return}
   if(!title||!slug){alert("Vyplň názov príspevku.");return}
+  if(status==="published"&&$("#post-category").value==="Recepty zo záhrady"){alert("Recepty sú zatiaľ na verejnom webe pozastavené. Recept môžeš uložiť ako koncept.");return}
+  if(status==="published"&&!catalogReady){alert("Zoznam existujúcich článkov sa nenačítal. Obnov administráciu a skús znova.");return}
+  if(status==="published"&&posts.some(p=>p._reviewed&&p.slug===slug)){alert("Táto adresa už patrí statickému článku. Vyber inú adresu, aby sa pôvodný článok zachoval.");return}
+  if(status==="published"&&!confirm("Zverejniť tento príspevok a jeho médiá na webe?"))return;
+  postSaving=true;$("#publish-btn").disabled=$("#save-draft-btn").disabled=true;
+  try{
   setSave("Ukladám…");
+  const tags=$("#post-tags").value.split(",").map(x=>x.trim()).filter(x=>x&&x!==MANUAL_PUBLICATION_TAG);
+  if(status==="published")tags.push(MANUAL_PUBLICATION_TAG);
   const payload={
     title,slug,
     content_type:$("#post-content-type").value==="blog"?"blog":"project",
     category:$("#post-category").value.trim()||"Záhrada",
-    tags:$("#post-tags").value.split(",").map(x=>x.trim()).filter(Boolean),
+    tags,
     excerpt:$("#post-excerpt").value.trim(),
     content:$("#post-content").value.trim(),
     cover_url:$("#post-cover-url").value||null,
     gallery,
     videos:postVideos,
     status,
-    published_at:status==="published"?(currentPost?.published_at||new Date().toISOString()):null
+    published_at:status==="published"?(currentPost?._manual&&currentPost.published_at||new Date().toISOString()):null
   };
   let result;
   if(currentPost) result=await db.from("zahrada_posts").update(payload).eq("id",currentPost.id).select().single();
@@ -404,9 +425,12 @@ async function savePost(status){
   await loadPosts();
   openEditor(currentPost.id);
   setSave(status==="published"?"Publikované":"Koncept uložený");
+  }catch(error){setSave("Chyba");alert("Príspevok sa nepodarilo uložiť: "+(error.message||error))}
+  finally{postSaving=false;$("#publish-btn").disabled=$("#save-draft-btn").disabled=false}
 }
 $("#save-draft-btn").addEventListener("click",()=>savePost("draft"));
-$("#post-form").addEventListener("submit",event=>{event.preventDefault();savePost("draft")});
+$("#publish-btn").addEventListener("click",()=>savePost("published"));
+$("#post-form").addEventListener("submit",event=>{event.preventDefault();savePost(currentPost?.status==="published"?"published":"draft")});
 
 $("#delete-post-btn").addEventListener("click",async()=>{
   if(!currentPost)return;
@@ -541,6 +565,27 @@ async function persistVideoPoster(selected,file){
   siteSettings.home_videos=data.value;homeVideos=data.value.items;mediaLoaded=false;
   return url;
 }
+async function updateHomeVideos(transform){
+  const {data:row,error}=await db.from("zahrada_site_settings").select("value").eq("key","home_videos").maybeSingle();
+  if(error)throw error;
+  const previous=row?.value||{};
+  const items=Array.isArray(previous.items)?previous.items:[];
+  const next={...previous,items:transform(items)};
+  const result=row
+    ?await db.from("zahrada_site_settings").update({value:next}).eq("key","home_videos").eq("value",JSON.stringify(row.value)).select("value").single()
+    :await db.from("zahrada_site_settings").insert({key:"home_videos",value:next}).select("value").single();
+  if(result.error||!result.data)throw result.error||new Error("Nastavenia sa medzitým zmenili. Obnov administráciu.");
+  siteSettings.home_videos=result.data.value;homeVideos=siteSettings.home_videos.items;mediaLoaded=false;
+}
+function editVideoItems(items,selected,action,fields){
+  const matches=items.map((v,i)=>({v,i})).filter(({v})=>selected.id?v.id===selected.id&&v.url===selected.url:v.url===selected.url);
+  if(matches.length!==1)throw new Error("Video sa medzitým zmenilo. Obnov administráciu.");
+  const i=matches[0].i,next=items.slice();
+  if(action==="edit")next[i]={...next[i],...fields};
+  else if(action==="remove")next.splice(i,1);
+  else {const j=i+(action==="up"?-1:1);if(j>=0&&j<next.length)[next[i],next[j]]=[next[j],next[i]]}
+  return next;
+}
 function renderHomeVideos(){
   const box=$("#home-videos-list");
   if(!box)return;
@@ -548,7 +593,7 @@ function renderHomeVideos(){
   posterObjectUrls.clear();
   if(!homeVideos.length){box.innerHTML='<div class="empty">Zatiaľ tu nie sú žiadne videá.</div>';return}
   box.innerHTML=homeVideos.map((v,i)=>`<article class="admin-home-video" data-poster-card="${i}">
-    <div><strong>${esc(v.title||"Video")}</strong><p>${esc(v.description||"")}</p></div>
+    <div><label>Názov<input data-video-title value="${esc(v.title||"Video")}" maxlength="200"></label><label>Popis<textarea data-video-description rows="2">${esc(v.description||"")}</textarea></label><div class="admin-video-actions"><button type="button" class="mini-btn" data-video-edit="edit">Uložiť popis</button><button type="button" class="mini-btn" data-video-edit="up" ${i===0?"disabled":""}>↑</button><button type="button" class="mini-btn" data-video-edit="down" ${i===homeVideos.length-1?"disabled":""}>↓</button><button type="button" class="mini-btn danger-mini" data-video-edit="remove">Odstrániť z webu</button></div></div>
     <video src="${esc(safeVideoMedia(v.url))}" crossorigin="anonymous" controls playsinline preload="none" aria-label="Video na výber záberu"></video>
     <p>Prehraj video, zastav ho na obľúbenom zábere a vyber ho ako náhľad.</p>
     <div class="poster-controls">
@@ -561,6 +606,16 @@ function renderHomeVideos(){
   </article>`).join("");
   box.querySelectorAll("[data-poster-card]").forEach(card=>{
     const selected=homeVideos[Number(card.dataset.posterCard)],video=card.querySelector("video"),image=card.querySelector(".poster-preview img"),placeholder=card.querySelector(".poster-preview span"),status=card.querySelector(".poster-status"),save=card.querySelector("[data-save-poster]"),fileInput=card.querySelector("[data-poster-file]"),capture=card.querySelector("[data-capture-poster]");
+    card.querySelectorAll("[data-video-edit]").forEach(button=>button.addEventListener("click",async()=>{
+      if(app.hidden||posterBusy)return;
+      const action=button.dataset.videoEdit,title=card.querySelector("[data-video-title]").value.trim(),description=card.querySelector("[data-video-description]").value.trim();
+      if(action==="edit"&&!title){alert("Vyplň názov videa.");return}
+      if(action==="remove"&&!confirm("Odstrániť video z titulnej stránky? Súbor zostane uložený."))return;
+      posterBusy=true;button.disabled=true;
+      try{await updateHomeVideos(items=>editVideoItems(items,selected,action,{title,description}));renderHomeVideos();setSave("Videá aktualizované")}
+      catch(error){alert("Zmenu sa nepodarilo uložiť: "+error.message);setSave("Chyba");button.disabled=false}
+      finally{posterBusy=false}
+    }));
     let file=null,localUrl="";
     function preview(next){
       if(localUrl){URL.revokeObjectURL(localUrl);posterObjectUrls.delete(localUrl)}
@@ -1252,3 +1307,19 @@ $("#community-submissions-admin-list").addEventListener("click",async event=>{
 });
 
 checkAdmin();
+
+$("#home-video-add").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(app.hidden||posterBusy)return;
+  const form=event.currentTarget,title=form.elements.title.value.trim(),description=form.elements.description.value.trim(),file=form.elements.file.files?.[0],status=$("#home-video-add-status"),button=form.querySelector("button");
+  if(!title||!file||!["video/mp4","video/webm"].includes(file.type)||file.size>100*1024*1024){status.textContent="Vyber MP4 alebo WebM do 100 MB a vyplň názov.";return}
+  if(!confirm("Nahrať a zverejniť toto video na titulnej stránke?"))return;
+  posterBusy=true;button.disabled=true;status.textContent="Nahrávam video…";
+  try{
+    const url=await uploadMedia(file,"videos/home");
+    await updateHomeVideos(items=>[...items,{id:crypto.randomUUID(),url,title,description}]);
+    form.reset();renderHomeVideos();status.textContent="Video je zverejnené.";setSave("Video zverejnené");
+  }catch(error){status.textContent="Video sa nepodarilo zverejniť: "+error.message;setSave("Chyba")}
+  finally{posterBusy=false;button.disabled=false}
+});
+

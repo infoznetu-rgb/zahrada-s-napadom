@@ -11,7 +11,7 @@ function cmsCoverUrl(value,slug){
     : url;
 }
 
-function cmsHref(p){return window.ZahradaSEO?.postHref?.(p)||("prispevok.html?slug="+encodeURIComponent(p.slug))}
+function cmsHref(p){if(Array.isArray(p?.tags)&&p.tags.includes("__manual_publication"))return "/prispevok.html?slug="+encodeURIComponent(p.slug);return window.ZahradaSEO?.postHref?.(p)||("prispevok.html?slug="+encodeURIComponent(p.slug))}
 
 function cmsContentNorm(value){return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().trim()}
 function cmsIsRecipePost(post){
@@ -230,7 +230,7 @@ async function loadPublishedPosts(){
 
   const projects=data.filter(p=>p.content_type!=="blog"&&!cmsIsRecipePost(p));
   const hiddenBlogs=await hiddenBlogsPromise;
-  const blogs=hiddenBlogs?data.filter(p=>p.content_type==="blog"&&!cmsIsRecipePost(p)&&!hiddenBlogs.has(String(p.slug||"").trim())):[];
+  const blogs=data.filter(p=>p.content_type==="blog"&&!cmsIsRecipePost(p)&&(Array.isArray(p.tags)&&p.tags.includes("__manual_publication")||hiddenBlogs&&!hiddenBlogs.has(String(p.slug||"").trim())));
 
   const renderCard=(p)=>`<article class="cms-post-card ${p.content_type==="blog"?"is-blog":"is-project"}" data-post-slug="${cmsEsc(p.slug)}" data-post-type="${p.content_type==="blog"?"blog":"project"}">
     <a class="cms-post-image" href="${cmsEsc(cmsHref(p))}">

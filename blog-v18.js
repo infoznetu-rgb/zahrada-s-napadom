@@ -41,7 +41,7 @@ function blogEsc(value){
   }[c]));
 }
 
-function blogHref(p){const s=String(p?.slug||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");return "/blog/"+s+"/"}
+function blogHref(p){if(Array.isArray(p?.tags)&&p.tags.includes("__manual_publication"))return "/prispevok.html?slug="+encodeURIComponent(p.slug);const s=String(p?.slug||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");return "/blog/"+s+"/"}
 
 function blogCoverUrl(value,post){
   const slug=String(post?.slug||"").toLowerCase();
@@ -260,10 +260,12 @@ async function loadBlog(){
   const hiddenSlugs=await loadHiddenBlogSlugs();
   const staticPostsAll=staticBlogPosts();
   const reviewedSlugs=new Set([...staticPostsAll,...(Array.isArray(localPosts)?localPosts:[])].map(post=>String(post.slug)));
-  const visiblePost=post=>!isRecipePost(post)&&!hiddenSlugs.has(String(post?.slug||""))&&reviewedSlugs.has(String(post?.slug||""));
+  const manual=post=>Array.isArray(post?.tags)&&post.tags.includes("__manual_publication");
+  const visiblePost=post=>!isRecipePost(post)&&(manual(post)||(!hiddenSlugs.has(String(post?.slug||""))&&reviewedSlugs.has(String(post?.slug||""))));
   const staticPosts=staticPostsAll.filter(visiblePost);
   const staticOrder=new Map(staticPosts.map((post,index)=>[post.slug,index]));
   const sortPosts=posts=>posts.filter(visiblePost).sort((a,b)=>{
+    if(manual(a)!==manual(b))return manual(a)?-1:1;
     const aOrder=staticOrder.get(a.slug);
     const bOrder=staticOrder.get(b.slug);
     if(aOrder!==undefined||bOrder!==undefined){
