@@ -643,15 +643,21 @@
     }
     trackEvent('install_clicked',{label:'promo_banner'});
     if(deferredPrompt){
-      deferredPrompt.prompt();
-      const choice=await deferredPrompt.userChoice.catch(()=>null);
-      if(choice?.outcome==='accepted'){
-        deferredPrompt=null;
-        toast('Aplikácia sa inštaluje.');
-        updatePromoBanner();
-        return true;
+      const prompt=deferredPrompt;
+      deferredPrompt=null;
+      try{
+        await prompt.prompt();
+        const choice=await prompt.userChoice;
+        if(choice?.outcome==='accepted'){
+          toast('Aplikácia sa inštaluje.');
+          updatePromoBanner();
+          return true;
+        }
+        return false;
+      }catch(e){
+        showInstallHelp();
+        return false;
       }
-      return false;
     }
     if(isIOS()){
       showIOSSheet();
