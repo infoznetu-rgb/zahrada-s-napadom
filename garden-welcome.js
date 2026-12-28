@@ -43,6 +43,7 @@
   function startWhenVisible() {
     if (document.visibilityState !== 'visible') return;
     document.removeEventListener('visibilitychange', startWhenVisible);
+    try{sessionStorage.setItem('garden-welcome-seen','1')}catch(e){}
     play();
   }
   if (explicitReplay) {
@@ -72,6 +73,7 @@
     return;
   }
   // Visiting from an article should return to the homepage without an interruption.
+  try { if(sessionStorage.getItem('garden-welcome-seen')==='1') return; } catch(e) {}
   const navigation = performance.getEntriesByType('navigation')[0];
   const internal = document.referrer && new URL(document.referrer).origin === location.origin;
   if (navigation?.type === 'back_forward' || (internal && navigation?.type !== 'reload')) return;

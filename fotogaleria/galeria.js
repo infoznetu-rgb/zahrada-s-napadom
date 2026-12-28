@@ -1,11 +1,27 @@
 const grid = document.querySelector('.grid');
 const filters = document.querySelector('.filters');
 filters.hidden = false;
+const priority=['Opory','Hojdacie lavičky','Stoly a lavice','Voliéry a koterce','Doplnky','Ďalšie výrobky'];
+function orderProjects(){
+  const cards=[...grid.children], rank=card=>{const i=priority.indexOf(card.dataset.group);return i<0?priority.length:i};
+  cards.sort((a,b)=>rank(a)-rank(b)).forEach(card=>grid.append(card));
+}
+function selectGroup(button){
+  if(!button)return;
+  for(const item of filters.children)item.setAttribute('aria-pressed',String(item===button));
+  for(const card of grid.children)card.hidden=button.textContent!=='Všetko'&&card.dataset.group!==button.textContent;
+}
+const requested=new URLSearchParams(location.search).get('kategoria');
+const initial=[...filters.children].find(button=>button.textContent===requested);
+if(initial)selectGroup(initial);
+orderProjects();
 filters.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
-  for (const item of filters.children) item.setAttribute('aria-pressed', String(item === button));
-  for (const card of grid.children) card.hidden = button.textContent !== 'Všetko' && card.dataset.group !== button.textContent;
+  selectGroup(button);
+  const url=new URL(location.href);
+  if(button.textContent==='Všetko')url.searchParams.delete('kategoria');else url.searchParams.set('kategoria',button.textContent);
+  history.replaceState(null,'',url);
 });
 const dialog = document.querySelector('dialog');
 grid.addEventListener('click', event => {
@@ -33,7 +49,7 @@ async function loadProjects() {
     const cover = card.querySelector('.cover');
     cover.href = cover.firstElementChild.src = urls[0];
     cover.firstElementChild.alt = value.title;
-    const thumbs = card.querySelector('.thumbs');
+    let thumbs=card.querySelector('.thumbs');if(!thumbs){thumbs=document.createElement('div');thumbs.className='thumbs';card.querySelector('.copy').append(thumbs);}
     thumbs.replaceChildren();
     for (const [i,url] of urls.slice(1).entries()) {
       const link = document.createElement('a');
@@ -47,5 +63,6 @@ async function loadProjects() {
     fragment.append(card);
   }
   grid.prepend(fragment);
+  orderProjects();
 }
 loadProjects().catch(() => { const note = document.createElement('p'); note.textContent = 'Novšie pridané výrobky sa nepodarilo načítať. Skús stránku obnoviť.'; grid.after(note); });

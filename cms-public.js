@@ -146,6 +146,11 @@ async function loadSiteSettings(){
     </article>`}).join("");
     videoRoot.querySelectorAll(".cms-video-card").forEach(card=>{
       const video=card.querySelector("video"),status=card.querySelector(".cms-video-status");
+      const preview=card.querySelector('.cms-video-preview');
+      const setRatio=(w,h)=>{if(!w||!h||!preview)return;const ratio=w/h;preview.classList.toggle('is-portrait',ratio<0.82);preview.classList.toggle('is-square',ratio>=0.82&&ratio<1.25)};
+      if(video.poster){const posterImage=new Image();posterImage.onload=()=>{if(!video.videoWidth)setRatio(posterImage.naturalWidth,posterImage.naturalHeight)};posterImage.src=video.poster}
+      video.addEventListener('loadedmetadata',()=>setRatio(video.videoWidth,video.videoHeight));
+      if(video.readyState>=1)setRatio(video.videoWidth,video.videoHeight);
       const failed=()=>{status.hidden=false;status.textContent="Video sa nepodarilo prehrať. Skús to znova."};
       video.addEventListener("playing",()=>{status.hidden=true});
       video.addEventListener("error",failed);

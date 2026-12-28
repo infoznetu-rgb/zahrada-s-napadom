@@ -60,3 +60,8 @@ dialog.garden-welcome[open]{position:fixed;inset:0;display:grid;place-items:cent
 @keyframes editorial-rise{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:none}}
 @media(max-width:700px){.garden-welcome .film-gallery{grid-template-columns:1fr;grid-template-rows:1fr 1fr 1fr}.garden-welcome .film-panel img{object-position:center}.garden-welcome .film-copy b{font-size:clamp(2.5rem,10vw,4rem)}}
 @media(prefers-reduced-motion:reduce){.garden-welcome[open],.garden-welcome .film-gallery,.garden-welcome .film-panel:nth-child(n),.garden-welcome .film-copy b,.garden-welcome .film-copy small,.garden-welcome .film-copy p,.garden-welcome .film-progress{animation:none}}
+
+/* An opaque modal background prevents the homepage flashing behind the opening frames. */
+dialog.garden-welcome[open]{background:#101b16;opacity:1;animation:cinema-exit .35s 6.65s both}
+dialog.garden-welcome::backdrop{background:transparent}
+@media(prefers-reduced-motion:reduce){dialog.garden-welcome[open]{animation:none}}

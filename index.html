@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <style id="welcome-first-paint">html.welcome-pending::after{content:"";position:fixed;inset:0;background:#101b16;z-index:2147483646;pointer-events:none}</style>
-<script id="welcome-first-paint-script">(()=>{const root=document.documentElement;const p=new URLSearchParams(location.search);const explicit=p.get('privitanie')==='1'||location.hash==='#prehrat-privitanie';const nav=performance.getEntriesByType('navigation')[0];const internal=document.referrer&&new URL(document.referrer).origin===location.origin;const app=location.pathname.endsWith('/moja-zahrada.html')&&(p.get('source')==='pwa'||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true);if(!explicit&&(matchMedia('(prefers-reduced-motion: reduce)').matches||(location.hash&&location.hash!=='#domov')||nav?.type==='back_forward'||(!app&&internal&&nav?.type!=='reload')))return;root.classList.add('welcome-pending');let observer;const clear=()=>{root.classList.remove('welcome-pending');observer?.disconnect();clearTimeout(timer)};const timer=setTimeout(clear,2500);observer=new MutationObserver(()=>{if(document.querySelector('dialog.garden-welcome[open]'))clear()});observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});window.addEventListener('pagehide',clear,{once:true});})();</script>
+<script id="welcome-first-paint-script">(()=>{const root=document.documentElement;const p=new URLSearchParams(location.search);const explicit=p.get('privitanie')==='1'||location.hash==='#prehrat-privitanie';const nav=performance.getEntriesByType('navigation')[0];const internal=document.referrer&&new URL(document.referrer).origin===location.origin;const app=location.pathname.endsWith('/moja-zahrada.html')&&(p.get('source')==='pwa'||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true);let seen=false;try{seen=sessionStorage.getItem('garden-welcome-seen')==='1'}catch(e){}if(!explicit&&((!app&&seen)||matchMedia('(prefers-reduced-motion: reduce)').matches||(location.hash&&location.hash!=='#domov')||nav?.type==='back_forward'||(!app&&internal&&nav?.type!=='reload')))return;root.classList.add('welcome-pending');let observer;const clear=()=>{root.classList.remove('welcome-pending');observer?.disconnect();clearTimeout(timer)};const timer=setTimeout(clear,2500);observer=new MutationObserver(()=>{if(document.querySelector('dialog.garden-welcome[open]'))clear()});observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});window.addEventListener('pagehide',clear,{once:true});})();</script>
   <script src="/auth-recovery-redirect.js?v=20261103"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -42,7 +42,7 @@
   <link rel="manifest" href="zahrada.webmanifest?v=7">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="seo.js?v=11" defer></script>
-  <script src="cms-public.js?v=seo-canonical-home-20261228" defer></script>
+  <script src="cms-public.js?v=atelier-20261228" defer></script>
   <script src="zahrada.js?v=3" defer></script>
   <script src="app.js?v=fix20261002b" defer></script>
   <script src="studio-2026.js?v=1" defer></script>
@@ -50,7 +50,7 @@
   <script src="home-engagement.js?v=2" defer></script>
 <style>#videa[hidden],[data-home-videos-link][hidden]{display:none!important}</style><meta name="twitter:title" content="Nápady do záhrady, návody a kalkulačky">
 <link rel="stylesheet" href="/atelier-intro.css?v=2">
-<link rel="stylesheet" href="/garden-welcome.css?v=17">
+<link rel="stylesheet" href="/garden-welcome.css?v=18">
 <style id="home-editorial-polish">
 .home-page .atelier-intro{margin-top:clamp(16px,3vw,40px);gap:clamp(16px,3vw,40px)}
 .home-page .atelier-story h1{font-size:clamp(2.6rem,5.6vw,5.5rem);line-height:1.04;letter-spacing:-.055em}
@@ -219,8 +219,8 @@ html.pwa-standalone .home-page #back-to-top{bottom:calc(max(10px,env(safe-area-i
 html[data-garden-theme="dark"] .home-page #mobile-nav>button.app-install-menu-link{background:#294638;color:#e5eee5;border-color:#94b38c}
 @media(display-mode:standalone){.home-page #mobile-nav>button.app-install-menu-link{display:none!important}}
 </style>
-</head>
-<body class="home-page" data-seo-source="static">
+<link rel="stylesheet" href="/atelier-refinement.css?v=20261228a"><script src="/atelier-refinement.js?v=20261228a" defer></script></head>
+<body class="home-page atelier-refresh" data-seo-source="static">
   <a class="skip" href="#obsah">Preskočiť na obsah</a>
 
   <header class="site-header">
@@ -229,46 +229,13 @@ html[data-garden-theme="dark"] .home-page #mobile-nav>button.app-install-menu-li
         <img class="brand-mark" width="46" height="46" src="brand-mark.svg?v=1" alt="" aria-hidden="true">
         <span class="brand-text"><strong>Záhrada</strong><small>s nápadom</small></span>
       </a>
-      <nav class="desktop-nav" aria-label="Hlavná navigácia">
-        <a href="#projekty">Nápady</a>
-        <a href="blog.html">Blog</a>
-        <a href="bazar.html">Bazár</a>
-        <a href="/recepty.html">Recepty zo záhrady</a>
-        <a href="/radar.html">Radar</a>
-        <a href="/dielna-s-napadom/">Dielňa s nápadom</a> <a href="/fotogaleria/">Fotogaléria</a>
-        <a href="/pomocky.html">Pomôcky</a>
-        <a href="#videa" data-home-videos-link hidden>Videá</a>
-        <a href="#komunita">Komunita</a>
-        <a href="#kontakt">Kontakt</a>
-        <a class="nav-facebook" href="https://www.facebook.com/zahradasnapadom" target="_blank" rel="noopener noreferrer" aria-label="Facebook Záhrada s nápadom"><span aria-hidden="true">f</span><span class="nav-facebook-text">Facebook</span></a>
-        <a href="/cs/" lang="cs" aria-label="Česká verzia">CZ</a>
-        <a href="/pl/" lang="pl" aria-label="Poľská verzia">PL</a>
-        <a class="nav-cta" href="#posli">Pošli svoj nápad</a>
-      </nav>
+      <nav class="desktop-nav" aria-label="Hlavná navigácia"><a href="#domov" class="active-nav" aria-current="page">Domov</a><a href="/dielna-s-napadom/">Dielňa</a><a href="/fotogaleria/">Fotogaléria</a><a href="/blog.html">Blog</a><a href="/pomocky.html">Pomôcky</a><a href="/bazar.html">Bazár</a></nav>
       <button type="button" id="garden-theme-toggle" aria-pressed="false" aria-label="Prepnúť tmavý režim">◐</button>
 <button class="menu" type="button" aria-expanded="false" aria-controls="mobile-nav">
         <span>Menu</span><span aria-hidden="true">☰</span>
       </button>
     </div>
-    <nav id="mobile-nav" class="mobile-nav container" aria-label="Mobilná navigácia">
-      <button id="home-install-app" class="app-install-menu-link" data-app-install-menu type="button" aria-haspopup="dialog"><span aria-hidden="true">📲</span> Nainštalovať aplikáciu</button>
-      <a href="/temy/zahrada.html">Záhrada</a>
-      <a href="/dielna-s-napadom/">Dielňa s nápadom</a> <a href="/fotogaleria/">Fotogaléria</a>
-      <a href="blog.html">Blog a návody</a>
-      <a href="bazar.html">Bazár</a>
-      <a href="/recepty.html">Recepty zo záhrady</a>
-      <a href="/radar.html">Záhradný radar</a>
-      <a href="/pomocky.html">Pomôcky</a>
-      <a href="/kalendar.html">Záhradný kalendár</a>
-      <a href="#projekty">Projekty</a>
-      <a href="#videa" data-home-videos-link hidden>Videá</a>
-      <a href="#komunita">Komunita</a>
-      <a href="#posli">Pošli svoj nápad</a>
-      <a href="#kontakt">Kontakt</a>
-      <a href="/cs/" lang="cs">🇨🇿 Česká verzia</a>
-      <a href="/pl/" lang="pl">🇵🇱 Poľská verzia</a>
-          <a class="mobile-facebook" href="https://www.facebook.com/zahradasnapadom" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">f</span> Facebook</a>
-    </nav>
+    <nav id="mobile-nav" class="mobile-nav container" aria-label="Ďalšie možnosti"><button id="home-install-app" class="app-install-menu-link" data-app-install-menu type="button" aria-haspopup="dialog"><span aria-hidden="true">📲</span> Nainštalovať aplikáciu</button><a href="#domov" class="active-nav" aria-current="page">Domov</a><a href="/dielna-s-napadom/">Dielňa</a><a href="/fotogaleria/">Fotogaléria</a><a href="/blog.html">Blog</a><a href="/pomocky.html">Pomôcky</a><a href="/bazar.html">Bazár</a><a href="/temy/zahrada.html">Záhrada</a><a href="/temy/dielna.html">Návody do dielne</a><a href="#videa" data-home-videos-link hidden>Videá</a><a href="/radar.html">Radar</a><a href="/kalendar.html">Kalendár prác</a><a href="/recepty.html">Recepty</a><a href="#projekty">Nápady</a><a href="#komunita">Komunita</a><a href="#posli">Pošli svoj nápad</a><a href="#kontakt">Kontakt</a><a href="/sutaz.html">Výhercovia</a><a href="/moja-zahrada.html">Moja záhrada</a><a href="/cs/">Česká verzia</a><a href="/pl/">Poľská verzia</a><a href="https://www.facebook.com/zahradasnapadom" target="_blank" rel="noopener noreferrer">Facebook</a></nav>
   </header>
 
   <main id="obsah">
@@ -279,21 +246,62 @@ html[data-garden-theme="dark"] .home-page #mobile-nav>button.app-install-menu-li
         <p class="atelier-lead">Hojdačky, lavičky a opory si vyrábam sám. V dielni nájdeš fotky aj postupy.</p>
         <a class="atelier-button" href="/dielna-s-napadom/">Vstúpiť do dielne <span aria-hidden="true">↗</span></a>
         <a class="atelier-secondary" href="/blog.html">Objaviť záhradné návody →</a>
-        <a class="atelier-guides" href="/blog.html">Čítať návody →</a>
+        
       </div>
       <a class="atelier-feature" href="/napady/terasova-hojdacia-lavicka/">
         <img src="/fotogaleria/foto/1000008728.webp" width="1004" height="1200" fetchpriority="high" alt="Ručne vyrobená oceľová hojdačka s drevenou lavičkou v záhrade">
         <span class="atelier-caption"><span><strong>Hojdačka na terasu</strong></span><b aria-hidden="true">↗</b></span>
       </a>
-      <nav class="atelier-links" aria-label="Ďalšie možnosti"><a href="/dielna-s-napadom/#fotografie">Fotogaléria</a><a href="/bazar.html">Bazár</a><button id="prehrat-privitanie" type="button" hidden>↻ Privítanie</button></nav>
+      <nav class="atelier-links" aria-label="Ďalšie možnosti"><a href="/fotogaleria/">Fotogaléria</a><a href="/bazar.html">Bazár</a><button id="prehrat-privitanie" type="button" hidden>↻ Privítanie</button></nav>
     </section>
     <section id="vizualne-pribehy" class="container visual-stories" aria-labelledby="visual-stories-title">
-<div class="visual-stories-heading"><div class="atelier-exhibition-index">VÝSTAVA / 01</div><span class="kicker">SKUTOČNÉ VÝROBKY · VLASTNÁ DIELŇA</span><h2 id="visual-stories-title">Od nápadu k skutočnosti.</h2><p>Objav, čo vzniká z dreva, ocele a chuti tvoriť.</p></div>
+<div class="visual-stories-heading"><span class="kicker">SKUTOČNÉ VÝROBKY · VLASTNÁ DIELŇA</span><h2 id="visual-stories-title">Od nápadu k skutočnosti.</h2><p>Objav, čo vzniká z dreva, ocele a chuti tvoriť.</p></div>
 <div class="visual-stories-grid">
-<a href="/fotogaleria/"><img src="/fotogaleria/foto/1000008547.webp" alt="Ručne vyrobené záhradné sedenie" loading="lazy" decoding="async"><span><small>01 / DREVO A OCEĽ</small><strong>Miesto pre spoločné chvíle</strong><b>Objaviť galériu →</b></span></a>
-<a href="/fotogaleria/"><img src="/fotogaleria/foto/1000015105.webp" alt="Kovová opora pre záhradné rastliny" loading="lazy" decoding="async"><span><small>02 / ZÁHRADA</small><strong>Opory s vlastným charakterom</strong><b>Pozrieť výrobky →</b></span></a>
-<a href="/fotogaleria/"><img src="/fotogaleria/foto/1000013914.webp" alt="Drevený domček a zastrešený koterec" loading="lazy" decoding="async"><span><small>03 / Z DIELNE</small><strong>Keď záleží na detailoch</strong><b>Preskúmať realizácie →</b></span></a>
-</div><div class="atelier-exhibition-end"><p>Veľké veci vznikajú aj v malej dielni.</p><a href="/fotogaleria/">Vstúpiť do galérie <span aria-hidden="true">↗</span></a></div></section>
+<a href="/fotogaleria/?kategoria=Stoly%20a%20lavice"><img src="/fotogaleria/foto/1000008547.webp" alt="Ručne vyrobené záhradné sedenie" loading="lazy" decoding="async"><span><small>DREVO A OCEĽ</small><strong>Miesto pre spoločné chvíle</strong><b>Objaviť galériu →</b></span></a>
+<a href="/fotogaleria/?kategoria=Opory"><img src="/fotogaleria/foto/1000015105.webp" alt="Kovová opora pre záhradné rastliny" loading="lazy" decoding="async"><span><small>ZÁHRADA</small><strong>Opory s vlastným charakterom</strong><b>Pozrieť výrobky →</b></span></a>
+<a href="/fotogaleria/?kategoria=Voli%C3%A9ry%20a%20koterce"><img src="/fotogaleria/foto/1000013914.webp" alt="Drevený domček a zastrešený koterec" loading="lazy" decoding="async"><span><small>Z DIELNE</small><strong>Keď záleží na detailoch</strong><b>Preskúmať realizácie →</b></span></a>
+</div><div class="atelier-exhibition-end"><a href="/fotogaleria/">Vstúpiť do galérie <span aria-hidden="true">↗</span></a></div></section>
+<section class="container atelier-process" aria-labelledby="process-title"><div class="atelier-process-copy"><p class="kicker">Z DIELNE</p><h2 id="process-title">Od oceľového rámu po hotovú hojdačku.</h2><p>Skutočné fotografie z výroby a z terasy.</p><a class="atelier-button" href="/napady/terasova-hojdacia-lavicka/">Pozrieť postup výroby ↗</a></div><div class="atelier-process-photos"><figure><a href="/assets/posts/terasova-hojdacia-lavicka/dielna.webp"><img src="/assets/posts/terasova-hojdacia-lavicka/dielna.webp" loading="lazy" decoding="async" alt="Kovový rám hojdačky počas dokončovania v dielni"></a><figcaption>Počas výroby</figcaption></figure><figure><a href="/assets/posts/terasova-hojdacia-lavicka/hlavna.webp"><img src="/assets/posts/terasova-hojdacia-lavicka/hlavna.webp" loading="lazy" decoding="async" alt="Hotová hojdačka s vankúšmi na terase"></a><figcaption>Hotový výrobok</figcaption></figure></div></section>
+    <section id="videa" class="section band studio-dark-section" hidden>
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span id="cms-videos-kicker" class="kicker">POHYB · DETAIL · POSTUP</span>
+            <h2 id="cms-videos-title">Pozri sa, ako tvorím.</h2>
+          </div>
+          <div class="section-sidecopy">
+            
+            <p id="cms-videos-text">Krátke ukážky výroby, premien a detailov. Bez zbytočnej omáčky — priamo k tomu, čo funguje.</p>
+          </div>
+        </div>
+        <div id="cms-video-grid" class="video-grid"></div>
+      </div>
+    </section>
+
+    <section id="blog-home" class="section container home-blog-section">
+      <div class="section-head">
+        <div>
+          <span id="cms-blog-kicker" class="kicker">ČERSTVÉ Z BLOGU</span>
+          <h2 id="cms-blog-title">Najnovšie tipy pre záhradu, dom a dielňu.</h2>
+        </div>
+        <div class="section-sidecopy">
+          
+          <p id="cms-blog-text">Praktické vychytávky, sezónne rady a hobby nápady. Na titulke ukazujem iba najnovší výber, celý archív nájdeš v samostatnom blogu.</p>
+        </div>
+      </div>
+      <div id="cms-blog-home" class="cms-post-grid home-blog-grid">
+        <article class="cms-post-card is-blog" data-post-slug="chodnik-pre-furik-skuska-pred-dlazbou" data-post-type="blog"><a class="cms-post-image" href="/blog/chodnik-pre-furik-skuska-pred-dlazbou/"><img src="/blog/chodnik-pre-furik-skuska-pred-dlazbou/chodnik.webp" alt="Prejde tadiaľ fúrik? Vyskúšajte si záhradný chodník pred položením obrubníkov" loading="lazy" decoding="async"></a><div class="cms-post-body"><span class="tag">BLOG · Záhradné projekty</span><h3><a href="/blog/chodnik-pre-furik-skuska-pred-dlazbou/">Prejde tadiaľ fúrik? Vyskúšajte si záhradný chodník pred položením obrubníkov</a></h3><p>Dve záhradné hadice, vlastný fúrik a jedna skúšobná jazda ukážu, kde rozšíriť zákrutu a koľko miesta nechať pri bránke.</p><div class="cms-card-actions"><a class="project-link" href="/blog/chodnik-pre-furik-skuska-pred-dlazbou/">Čítať blog →</a></div></div></article>
+        <article class="cms-post-card is-blog" data-post-slug="kolko-vody-dostane-travnik-test-zavlahy" data-post-type="blog"><a class="cms-post-image" href="/blog/kolko-vody-dostane-travnik-test-zavlahy/"><img src="/blog/kolko-vody-dostane-travnik-test-zavlahy/foto.webp" alt="Koľko vody dostane trávnik? Zmerajte rozdiel medzi stredom a okrajom" loading="lazy" decoding="async"></a><div class="cms-post-body"><span class="tag">BLOG · Voda a závlaha</span><h3><a href="/blog/kolko-vody-dostane-travnik-test-zavlahy/">Koľko vody dostane trávnik? Zmerajte rozdiel medzi stredom a okrajom</a></h3><p>Dvanásť rovnakých nádob ukáže, kam postrekovač dostrekne a kde trávnik ostáva suchý. Podľa nameranej hĺbky vypočítate aj dávku vody.</p><div class="cms-card-actions"><a class="project-link" href="/blog/kolko-vody-dostane-travnik-test-zavlahy/">Čítať blog →</a></div></div></article>
+        <article class="cms-post-card is-blog" data-post-slug="mapa-slnka-na-zahone" data-post-type="blog"><a class="cms-post-image" href="/blog/mapa-slnka-na-zahone/"><img src="/blog/mapa-slnka-na-zahone/foto.webp" alt="Koľko hodín slnka má váš záhon? Zmapujte tri miesta pri plote" loading="lazy" decoding="async"></a><div class="cms-post-body"><span class="tag">BLOG · Pestovanie</span><h3><a href="/blog/mapa-slnka-na-zahone/">Koľko hodín slnka má váš záhon? Zmapujte tri miesta pri plote</a></h3><p>Jeden pohľad na záhradu cez obed nestačí. Jednoduchý záznam ukáže, ktorá časť záhona ostáva na slnku aj poobede.</p><div class="cms-card-actions"><a class="project-link" href="/blog/mapa-slnka-na-zahone/">Čítať blog →</a></div></div></article>
+        <article class="cms-post-card is-blog" data-post-slug="objem-zuzeneho-kvetinaca" data-post-type="blog"><a class="cms-post-image" href="/blog/objem-zuzeneho-kvetinaca/"><img src="/blog/objem-zuzeneho-kvetinaca/foto.webp" alt="Koľko substrátu sa zmestí do zúženého kvetináča?" loading="lazy" decoding="async"></a><div class="cms-post-body"><span class="tag">BLOG · Pestovanie v nádobách</span><h3><a href="/blog/objem-zuzeneho-kvetinaca/">Koľko substrátu sa zmestí do zúženého kvetináča?</a></h3><p>Na odhad stačí horný priemer, dolný priemer a výška naplnenia. Pri presádzaní odpočítajte aj miesto pre koreňový bal.</p><div class="cms-card-actions"><a class="project-link" href="/blog/objem-zuzeneho-kvetinaca/">Čítať blog →</a></div></div></article>
+        <article class="cms-post-card is-blog" data-post-slug="skuska-klicivosti-osiva-na-papieri" data-post-type="blog"><a class="cms-post-image" href="/blog/skuska-klicivosti-osiva-na-papieri/"><img src="/blog/skuska-klicivosti-osiva-na-papieri/foto.webp" alt="Skúška klíčivosti starých semien na papieri: oplatí sa ich ešte vysiať?" loading="lazy" decoding="async"></a><div class="cms-post-body"><span class="tag">BLOG · Zeleninová záhrada</span><h3><a href="/blog/skuska-klicivosti-osiva-na-papieri/">Skúška klíčivosti starých semien na papieri: oplatí sa ich ešte vysiať?</a></h3><p>Jednoduchý domáci test desiatich semien, výpočet klíčivosti a rozhodnutie, či kúpiť nové osivo.</p><div class="cms-card-actions"><a class="project-link" href="/blog/skuska-klicivosti-osiva-na-papieri/">Čítať blog →</a></div></div></article>
+        <article class="cms-post-card is-blog" data-post-slug="zimny-audit-zahrady-po-odmaku" data-post-type="blog"><a class="cms-post-image" href="/blog/zimny-audit-zahrady-po-odmaku/"><img src="/blog/zimny-audit-zahrady-po-odmaku/foto.webp" alt="Zimná obhliadka záhrady po odmäku: čo skontrolovať za 20 minút" loading="lazy" decoding="async"></a><div class="cms-post-body"><span class="tag">BLOG · Sezónne tipy</span><h3><a href="/blog/zimny-audit-zahrady-po-odmaku/">Zimná obhliadka záhrady po odmäku: čo skontrolovať za 20 minút</a></h3><p>Praktický kontrolný zoznam po striedaní mrazu a odmäku: odtok vody, zdvihnuté rastliny, opory a poškodenia.</p><div class="cms-card-actions"><a class="project-link" href="/blog/zimny-audit-zahrady-po-odmaku/">Čítať blog →</a></div></div></article>
+      </div>
+      <div class="home-blog-more">
+        <a class="btn ghost" href="blog.html">Pozrieť všetky blogy <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
     <section id="rychly-start" class="home-discovery container" aria-labelledby="discovery-title">
       <div class="home-discovery-shell">
         <div class="home-discovery-head">
@@ -313,10 +321,6 @@ html[data-garden-theme="dark"] .home-page #mobile-nav>button.app-install-menu-li
       </div>
     </section>
 
-    <nav class="editorial-topics container" aria-label="Praktické záhradné sekcie"><a href="/kalendar.html"><strong>Čo robiť tento mesiac</strong><small>Sezónny kalendár prác</small></a><a href="/recepty.html"><strong>Zo záhrady na stôl</strong><small>Recepty a spracovanie úrody</small></a><a href="/fotogaleria/"><strong>Inšpirácia z praxe</strong><small>Fotografie vlastných realizácií</small></a><a href="/moja-zahrada.html"><strong>Moja záhrada</strong><small>Uložené návody a história</small></a></nav>
-<section id="daily-garden-tip" class="container" aria-labelledby="daily-tip-title" style="margin-block:24px"><div style="background:#eaf1e4;color:#203e30;border-radius:20px;padding:clamp(20px,4vw,36px)"><p class="kicker" id="daily-tip-date">TIP NA DNES</p><h2 id="daily-tip-title">Skontroluj zásoby osiva</h2><p id="daily-tip-copy">Pred nákupom si spíš druhy a odrody, ktoré už máš.</p><a href="/kalendar.html">Pozrieť sezónne práce →</a></div></section><script>(function(){const tips=[["Skontroluj zásoby osiva","Pred nákupom si spíš druhy a odrody, ktoré už máš."],["Naplánuj striedanie plodín","Poznač si, kde minulú sezónu rástli jednotlivé skupiny zeleniny."],["Skontroluj záhradné náradie","Odstráň zeminu, vysuš kovové časti a skontroluj rukoväte."],["Šetri dažďovú vodu","Zisti, koľko vody môže zachytiť strecha."],["Pozoruj svoju záhradu","Zaznamenaj miesta, kde sa drží voda alebo kde pôda rýchlo vysychá."],["Naplánuj nové záhony","Zmeraj dostupný priestor a nechaj miesto na pohodlný prístup."],["Prejdi zásoby materiálu","Pred nákupom skontroluj, čo môžeš použiť z dielne."]];const d=new Date();const day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);const t=tips[day%tips.length];document.getElementById('daily-tip-title').textContent=t[0];document.getElementById('daily-tip-copy').textContent=t[1];document.getElementById('daily-tip-date').textContent='TIP NA DNES · '+d.toLocaleDateString('sk-SK');})();</script>
-    <section class="radar-home-promo container" aria-labelledby="radar-home-title"><div><span class="kicker">NOVINKA · ZÁHRADNÝ RADAR</span><h2 id="radar-home-title">Čo sa deje v záhradách v tvojom okolí?</h2><p>Vyber okres, pozri si predpoveď a schválené fotografie od záhradkárov. Pridaj aj vlastné pozorovanie.</p><a href="/radar.html">Pozrieť záhradný radar →</a></div><span aria-hidden="true">✿</span></section>
-
     <section id="home-continue" class="home-continue container" aria-labelledby="home-continue-title" hidden>
       <div class="home-continue-card">
         <a id="home-continue-thumb" class="home-continue-thumb" href="/blog.html"><img id="home-continue-image" alt="" width="1200" height="800" hidden><span id="home-continue-placeholder" aria-hidden="true">↗</span></a>
@@ -324,6 +328,11 @@ html[data-garden-theme="dark"] .home-page #mobile-nav>button.app-install-menu-li
         <button id="home-continue-close" class="home-continue-close" type="button" aria-label="Skryť pokračovanie">×</button>
       </div>
     </section>
+<details class="container home-extra" id="more-garden"><summary>Sezónne rady, radar a kalkulačky<span aria-hidden="true">+</span></summary>    <nav class="editorial-topics container" aria-label="Praktické záhradné sekcie"><a href="/kalendar.html"><strong>Čo robiť tento mesiac</strong><small>Sezónny kalendár prác</small></a><a href="/recepty.html"><strong>Zo záhrady na stôl</strong><small>Recepty a spracovanie úrody</small></a><a href="/fotogaleria/"><strong>Inšpirácia z praxe</strong><small>Fotografie vlastných realizácií</small></a><a href="/moja-zahrada.html"><strong>Moja záhrada</strong><small>Uložené návody a história</small></a></nav>
+<section id="daily-garden-tip" class="container" aria-labelledby="daily-tip-title" style="margin-block:24px"><div style="background:#eaf1e4;color:#203e30;border-radius:20px;padding:clamp(20px,4vw,36px)"><p class="kicker" id="daily-tip-date">TIP NA DNES</p><h2 id="daily-tip-title">Skontroluj zásoby osiva</h2><p id="daily-tip-copy">Pred nákupom si spíš druhy a odrody, ktoré už máš.</p><a href="/kalendar.html">Pozrieť sezónne práce →</a></div></section><script>(function(){const tips=[["Skontroluj zásoby osiva","Pred nákupom si spíš druhy a odrody, ktoré už máš."],["Naplánuj striedanie plodín","Poznač si, kde minulú sezónu rástli jednotlivé skupiny zeleniny."],["Skontroluj záhradné náradie","Odstráň zeminu, vysuš kovové časti a skontroluj rukoväte."],["Šetri dažďovú vodu","Zisti, koľko vody môže zachytiť strecha."],["Pozoruj svoju záhradu","Zaznamenaj miesta, kde sa drží voda alebo kde pôda rýchlo vysychá."],["Naplánuj nové záhony","Zmeraj dostupný priestor a nechaj miesto na pohodlný prístup."],["Prejdi zásoby materiálu","Pred nákupom skontroluj, čo môžeš použiť z dielne."]];const d=new Date();const day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);const t=tips[day%tips.length];document.getElementById('daily-tip-title').textContent=t[0];document.getElementById('daily-tip-copy').textContent=t[1];document.getElementById('daily-tip-date').textContent='TIP NA DNES · '+d.toLocaleDateString('sk-SK');})();</script>
+    <section class="radar-home-promo container" aria-labelledby="radar-home-title"><div><span class="kicker">NOVINKA · ZÁHRADNÝ RADAR</span><h2 id="radar-home-title">Čo sa deje v záhradách v tvojom okolí?</h2><p>Vyber okres, pozri si predpoveď a schválené fotografie od záhradkárov. Pridaj aj vlastné pozorovanie.</p><a href="/radar.html">Pozrieť záhradný radar →</a></div><span aria-hidden="true">✿</span></section>
+
+
 
     <section id="teraz-v-zahrade" class="section container season-now" aria-labelledby="season-title">
       <div class="season-now-head">
@@ -376,14 +385,15 @@ html[data-garden-theme="dark"] .home-page #mobile-nav>button.app-install-menu-li
       </div>
     </section>
 
-    <section id="projekty" class="section container projects-section">
+</details>
+<details class="container home-extra" id="more-projects"><summary>Ďalšie projekty a fotografie<span aria-hidden="true">+</span></summary>    <section id="projekty" class="section container projects-section">
       <div class="section-head">
         <div>
           <span id="cms-projects-kicker" class="kicker">VLASTNÉ PROJEKTY · VYBRANÉ TIPY</span>
           <h2 id="cms-projects-title">To, čo vzniklo u mňa, dopĺňajú praktické nápady z blogu.</h2>
         </div>
         <div class="section-sidecopy">
-          <span class="section-index">01 / PROJEKTY</span>
+          
           <p id="cms-projects-text">Vlastné realizácie zostávajú v centre pozornosti a medzi nimi sa objavia vybrané blogové tipy pre záhradu, dom a dielňu.</p>
         </div>
       </div>
@@ -392,7 +402,7 @@ html[data-garden-theme="dark"] .home-page #mobile-nav>button.app-install-menu-li
 
       <article id="static-project-fallback" class="project-showcase">
         <div class="project-real-photo">
-          <img src="assets/posts/terasova-hojdacia-lavicka/hlavna.webp" alt="Hotová kovová terasová hojdacia lavička s vankúšmi v záhrade" width="1000" height="667" loading="eager">
+          <img src="assets/posts/terasova-hojdacia-lavicka/hlavna.webp" alt="Hotová kovová terasová hojdacia lavička s vankúšmi v záhrade" width="1000" height="667" loading="lazy">
           <span class="photo-badge">NOVÝ PRÍSPEVOK</span>
         </div>
         <div class="project-story">
@@ -435,54 +445,15 @@ html[data-garden-theme="dark"] .home-page #mobile-nav>button.app-install-menu-li
       </section>
     </section>
 
-    <section id="blog-home" class="section container home-blog-section">
-      <div class="section-head">
-        <div>
-          <span id="cms-blog-kicker" class="kicker">ČERSTVÉ Z BLOGU</span>
-          <h2 id="cms-blog-title">Najnovšie tipy pre záhradu, dom a dielňu.</h2>
-        </div>
-        <div class="section-sidecopy">
-          <span class="section-index">02 / BLOG</span>
-          <p id="cms-blog-text">Praktické vychytávky, sezónne rady a hobby nápady. Na titulke ukazujem iba najnovší výber, celý archív nájdeš v samostatnom blogu.</p>
-        </div>
-      </div>
-      <div id="cms-blog-home" class="cms-post-grid home-blog-grid">
-        <article class="cms-post-card is-blog" data-post-slug="chodnik-pre-furik-skuska-pred-dlazbou" data-post-type="blog"><a class="cms-post-image" href="/blog/chodnik-pre-furik-skuska-pred-dlazbou/"><img src="/blog/chodnik-pre-furik-skuska-pred-dlazbou/chodnik.webp" alt="Prejde tadiaľ fúrik? Vyskúšajte si záhradný chodník pred položením obrubníkov" loading="lazy" decoding="async"></a><div class="cms-post-body"><span class="tag">BLOG · Záhradné projekty</span><h3><a href="/blog/chodnik-pre-furik-skuska-pred-dlazbou/">Prejde tadiaľ fúrik? Vyskúšajte si záhradný chodník pred položením obrubníkov</a></h3><p>Dve záhradné hadice, vlastný fúrik a jedna skúšobná jazda ukážu, kde rozšíriť zákrutu a koľko miesta nechať pri bránke.</p><div class="cms-card-actions"><a class="project-link" href="/blog/chodnik-pre-furik-skuska-pred-dlazbou/">Čítať blog →</a></div></div></article>
-        <article class="cms-post-card is-blog" data-post-slug="kolko-vody-dostane-travnik-test-zavlahy" data-post-type="blog"><a class="cms-post-image" href="/blog/kolko-vody-dostane-travnik-test-zavlahy/"><img src="/blog/kolko-vody-dostane-travnik-test-zavlahy/foto.webp" alt="Koľko vody dostane trávnik? Zmerajte rozdiel medzi stredom a okrajom" loading="lazy" decoding="async"></a><div class="cms-post-body"><span class="tag">BLOG · Voda a závlaha</span><h3><a href="/blog/kolko-vody-dostane-travnik-test-zavlahy/">Koľko vody dostane trávnik? Zmerajte rozdiel medzi stredom a okrajom</a></h3><p>Dvanásť rovnakých nádob ukáže, kam postrekovač dostrekne a kde trávnik ostáva suchý. Podľa nameranej hĺbky vypočítate aj dávku vody.</p><div class="cms-card-actions"><a class="project-link" href="/blog/kolko-vody-dostane-travnik-test-zavlahy/">Čítať blog →</a></div></div></article>
-        <article class="cms-post-card is-blog" data-post-slug="mapa-slnka-na-zahone" data-post-type="blog"><a class="cms-post-image" href="/blog/mapa-slnka-na-zahone/"><img src="/blog/mapa-slnka-na-zahone/foto.webp" alt="Koľko hodín slnka má váš záhon? Zmapujte tri miesta pri plote" loading="lazy" decoding="async"></a><div class="cms-post-body"><span class="tag">BLOG · Pestovanie</span><h3><a href="/blog/mapa-slnka-na-zahone/">Koľko hodín slnka má váš záhon? Zmapujte tri miesta pri plote</a></h3><p>Jeden pohľad na záhradu cez obed nestačí. Jednoduchý záznam ukáže, ktorá časť záhona ostáva na slnku aj poobede.</p><div class="cms-card-actions"><a class="project-link" href="/blog/mapa-slnka-na-zahone/">Čítať blog →</a></div></div></article>
-        <article class="cms-post-card is-blog" data-post-slug="objem-zuzeneho-kvetinaca" data-post-type="blog"><a class="cms-post-image" href="/blog/objem-zuzeneho-kvetinaca/"><img src="/blog/objem-zuzeneho-kvetinaca/foto.webp" alt="Koľko substrátu sa zmestí do zúženého kvetináča?" loading="lazy" decoding="async"></a><div class="cms-post-body"><span class="tag">BLOG · Pestovanie v nádobách</span><h3><a href="/blog/objem-zuzeneho-kvetinaca/">Koľko substrátu sa zmestí do zúženého kvetináča?</a></h3><p>Na odhad stačí horný priemer, dolný priemer a výška naplnenia. Pri presádzaní odpočítajte aj miesto pre koreňový bal.</p><div class="cms-card-actions"><a class="project-link" href="/blog/objem-zuzeneho-kvetinaca/">Čítať blog →</a></div></div></article>
-        <article class="cms-post-card is-blog" data-post-slug="skuska-klicivosti-osiva-na-papieri" data-post-type="blog"><a class="cms-post-image" href="/blog/skuska-klicivosti-osiva-na-papieri/"><img src="/blog/skuska-klicivosti-osiva-na-papieri/foto.webp" alt="Skúška klíčivosti starých semien na papieri: oplatí sa ich ešte vysiať?" loading="lazy" decoding="async"></a><div class="cms-post-body"><span class="tag">BLOG · Zeleninová záhrada</span><h3><a href="/blog/skuska-klicivosti-osiva-na-papieri/">Skúška klíčivosti starých semien na papieri: oplatí sa ich ešte vysiať?</a></h3><p>Jednoduchý domáci test desiatich semien, výpočet klíčivosti a rozhodnutie, či kúpiť nové osivo.</p><div class="cms-card-actions"><a class="project-link" href="/blog/skuska-klicivosti-osiva-na-papieri/">Čítať blog →</a></div></div></article>
-        <article class="cms-post-card is-blog" data-post-slug="zimny-audit-zahrady-po-odmaku" data-post-type="blog"><a class="cms-post-image" href="/blog/zimny-audit-zahrady-po-odmaku/"><img src="/blog/zimny-audit-zahrady-po-odmaku/foto.webp" alt="Zimná obhliadka záhrady po odmäku: čo skontrolovať za 20 minút" loading="lazy" decoding="async"></a><div class="cms-post-body"><span class="tag">BLOG · Sezónne tipy</span><h3><a href="/blog/zimny-audit-zahrady-po-odmaku/">Zimná obhliadka záhrady po odmäku: čo skontrolovať za 20 minút</a></h3><p>Praktický kontrolný zoznam po striedaní mrazu a odmäku: odtok vody, zdvihnuté rastliny, opory a poškodenia.</p><div class="cms-card-actions"><a class="project-link" href="/blog/zimny-audit-zahrady-po-odmaku/">Čítať blog →</a></div></div></article>
-      </div>
-      <div class="home-blog-more">
-        <a class="btn ghost" href="blog.html">Pozrieť všetky blogy <span aria-hidden="true">↗</span></a>
-      </div>
-    </section>
-
-    <section id="videa" class="section band studio-dark-section" hidden>
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span id="cms-videos-kicker" class="kicker">POHYB · DETAIL · POSTUP</span>
-            <h2 id="cms-videos-title">Niekedy obraz vysvetlí viac než desať odsekov.</h2>
-          </div>
-          <div class="section-sidecopy">
-            <span class="section-index">03 / VIDEÁ</span>
-            <p id="cms-videos-text">Krátke ukážky výroby, premien a detailov. Bez zbytočnej omáčky — priamo k tomu, čo funguje.</p>
-          </div>
-        </div>
-        <div id="cms-video-grid" class="video-grid"></div>
-      </div>
-    </section>
-
-    <section id="komunita" class="section container community-section">
+</details>
+<details class="container home-extra" id="more-community"><summary>Komunita a Facebook<span aria-hidden="true">+</span></summary>    <section id="komunita" class="section container community-section">
       <div class="section-head">
         <div>
           <span id="cms-community-kicker" class="kicker">OD ĽUDÍ PRE ĽUDÍ</span>
           <h2 id="cms-community-title">Nápady, ktoré vznikli v záhrade a dielni.</h2>
         </div>
         <div class="section-sidecopy">
-          <span class="section-index">04 / KOMUNITA</span>
+          
           <p id="cms-community-text">Začíname vlastnými projektmi. Svoj nápad môžeš poslať aj ty; po kontrole ho môžeme pridať medzi ďalšie.</p>
         </div>
       </div>
@@ -554,6 +525,7 @@ html[data-garden-theme="dark"] .home-page #mobile-nav>button.app-install-menu-li
       </div>
     </section>
 
+</details>
     <section id="kontakt" class="section container contact">
       <div class="contact-heading">
         <span class="kicker">04 / KONTAKT</span>
@@ -596,7 +568,7 @@ html[data-garden-theme="dark"] .home-page #mobile-nav>button.app-install-menu-li
     </div>
     <small id="cms-footer-copyright">© 2026 · Hobby projekt pre záhradu a dielňu</small>
   </footer>
-<script src="/garden-welcome.js?v=17"></script><script>(function(){const b=document.getElementById('garden-theme-toggle');if(!b)return;const root=document.documentElement;function sync(){b.setAttribute('aria-pressed',String(root.dataset.gardenTheme==='dark'));b.title=root.dataset.gardenTheme==='dark'?'Svetlý režim':'Tmavý režim'}sync();b.addEventListener('click',function(){const dark=root.dataset.gardenTheme!=='dark';root.dataset.gardenTheme=dark?'dark':'light';try{localStorage.setItem('garden-theme',root.dataset.gardenTheme)}catch(e){}sync()})})();</script>
+<script src="/garden-welcome.js?v=18"></script><script>(function(){const b=document.getElementById('garden-theme-toggle');if(!b)return;const root=document.documentElement;function sync(){b.setAttribute('aria-pressed',String(root.dataset.gardenTheme==='dark'));b.title=root.dataset.gardenTheme==='dark'?'Svetlý režim':'Tmavý režim'}sync();b.addEventListener('click',function(){const dark=root.dataset.gardenTheme!=='dark';root.dataset.gardenTheme=dark?'dark':'light';try{localStorage.setItem('garden-theme',root.dataset.gardenTheme)}catch(e){}sync()})})();</script>
 <script id="cinematic-home-motion-v1">(()=>{const main=document.querySelector('.home-page #obsah');if(!main)return;const scenes=[['rychly-start','01 / OBJAVUJ'],['teraz-v-zahrade','02 / V RYTME PRÍRODY'],['projekty','03 / Z VLASTNEJ DIELNE'],['blog-home','04 / PRÍBEHY A NÁPADY'],['komunita','05 / SPOLOČNE']];const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;const observer=!reduced&&'IntersectionObserver'in window?new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){e.target.classList.add('cinema-enter');observer.unobserve(e.target)}},{threshold:.08}):null;for(const [id,label] of scenes){const el=document.getElementById(id);if(el){el.dataset.cinemaScene=label;observer?.observe(el)}}if(reduced)return;const bar=document.createElement('div');bar.id='cinema-progress';bar.setAttribute('aria-hidden','true');document.body.append(bar);let pending=false;const draw=()=>{pending=false;const max=document.documentElement.scrollHeight-innerHeight;bar.style.transform='scaleX('+Math.max(0,Math.min(1,max>0?scrollY/max:0))+')'};const queue=()=>{if(!pending){pending=true;requestAnimationFrame(draw)}};addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);draw()})();</script>
 <dialog id="home-install-help" aria-labelledby="home-install-help-title" style="border:1px solid #9cb49c;border-radius:18px;padding:24px;max-width:min(420px,85vw);color:#244638;background:#fffdf7"><h2 id="home-install-help-title">Nainštalovať aplikáciu</h2><p>V Chrome otvor ponuku ⋮ a vyber „Nainštalovať aplikáciu“ alebo „Pridať na plochu“. Na iPhone otvor stránku v Safari, stlač Zdieľať a potom Pridať na plochu.</p><form method="dialog"><button type="submit">Rozumiem</button></form></dialog>
 <script id="home-install-action">(()=>{const b=document.getElementById('home-install-app');if(!b)return;const hide=()=>{b.hidden=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true};hide();window.addEventListener('appinstalled',()=>{b.hidden=true});b.addEventListener('click',async()=>{document.getElementById('mobile-nav')?.classList.remove('is-open');document.querySelector('.menu')?.setAttribute('aria-expanded','false');try{if(typeof window.ZahradaApp?.requestInstall==='function'){await window.ZahradaApp.requestInstall();return}}catch(e){}const d=document.getElementById('home-install-help');if(d?.showModal)d.showModal();else alert('V ponuke prehliadača vyber Nainštalovať aplikáciu alebo Pridať na plochu.');});})();</script>
