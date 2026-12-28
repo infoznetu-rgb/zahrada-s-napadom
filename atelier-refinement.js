@@ -10,6 +10,38 @@
     if(scroll&&parents.length)requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));
   }
   showTarget(location.hash,true);
+  // A CMS section can be hidden on initial load. Restore the original direct link once it appears.
+  const initialVideo=document.getElementById('videa');
+  if(initialVideo?.hidden&&location.hash==='#videa'){
+    const watch=new MutationObserver(()=>{if(!initialVideo.hidden){watch.disconnect();if(location.hash==='#videa')requestAnimationFrame(()=>initialVideo.scrollIntoView({block:'start'}));}});
+    watch.observe(initialVideo,{attributes:true,attributeFilter:['hidden']});
+    setTimeout(()=>watch.disconnect(),12000);
+  }
+  // Adapt to the actual video dimensions, even when a cover was cropped to landscape.
+  const videos=document.getElementById('cms-video-grid');
+  if(videos){
+    const prepared=new WeakSet();
+    const observer='IntersectionObserver'in window?new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{if(entry.isIntersecting){entry.target.preload='metadata';observer.unobserve(entry.target)}});
+    },{rootMargin:'160px'}):null;
+    function prepare(){
+      videos.querySelectorAll('.cms-video-card video').forEach(video=>{
+        if(prepared.has(video))return;prepared.add(video);
+        const preview=video.closest('.cms-video-preview');
+        if(!preview)return;
+        const apply=(w,h)=>{if(!w||!h)return;let r=w/h;preview.classList.toggle('is-portrait',r<.82);preview.classList.toggle('is-square',r>=.82&&r<1.25)};
+        // These three existing videos were confirmed to have portrait content.
+        const title=video.closest('article')?.querySelector('h3')?.textContent?.trim()||'';
+        if(/^(Výroba hojdačky|Tvoriť ma baví\.\.\.|Panvica na grilovanie z poľnohospodárskeho disku 50cm priemer)$/.test(title))apply(9,16);
+        const metadata=()=>apply(video.videoWidth,video.videoHeight);
+        video.addEventListener('loadedmetadata',metadata);video.addEventListener('resize',metadata);
+        if(video.readyState>=1)metadata();
+        observer?.observe(video);
+      });
+    }
+    new MutationObserver(prepare).observe(videos,{childList:true,subtree:true});
+    prepare();
+  }
   window.addEventListener('hashchange',()=>showTarget(location.hash,true));
   document.addEventListener('click',e=>{
     const a=e.target.closest('a[href]');if(!a)return;
