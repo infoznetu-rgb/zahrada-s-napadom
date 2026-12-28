@@ -625,9 +625,9 @@
   }
 
   function showIOSSheet(){
-    let sheet=document.querySelector('.app-sheet');
+    let sheet=document.querySelector('.app-ios-install-help');
     if(!sheet){
-      sheet=document.createElement('div');sheet.className='app-sheet';sheet.hidden=true;
+      sheet=document.createElement('div');sheet.className='app-sheet app-ios-install-help';sheet.hidden=true;
       sheet.innerHTML='<button class="app-sheet-backdrop" type="button" aria-label="Zavrieť"></button><section class="app-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="app-sheet-title"><div class="app-sheet-head"><div><span class="kicker">APLIKÁCIA</span><h2 id="app-sheet-title">Pridať na plochu</h2></div><button class="app-sheet-close" type="button" aria-label="Zavrieť">×</button></div><div class="app-sheet-steps"><div class="app-sheet-step"><b>1</b><p>V Safari otvor tlačidlo <strong>Zdieľať</strong>.</p></div><div class="app-sheet-step"><b>2</b><p>Vyber <strong>Pridať na plochu</strong>.</p></div><div class="app-sheet-step"><b>3</b><p>Potvrď <strong>Pridať</strong>. Záhrada sa potom otvorí ako samostatná aplikácia.</p></div></div></section>';
       document.body.appendChild(sheet);
       sheet.querySelectorAll('.app-sheet-close,.app-sheet-backdrop').forEach(x=>x.addEventListener('click',()=>sheet.hidden=true));
@@ -1047,18 +1047,21 @@
     const nav=document.querySelector('.mobile-nav');
     if(!nav||nav.querySelector('[data-app-install-menu]'))return;
     const lang=(document.documentElement.lang||'sk').toLowerCase().slice(0,2);
-    const labels={sk:'📲 Inštalovať aplikáciu',cs:'📲 Nainstalovat aplikaci',pl:'📲 Zainstaluj aplikację'};
-    const link=document.createElement('a');
-    link.href='#install-app';
-    link.className='app-install-menu-link';
-    link.dataset.appInstallMenu='';
-    link.textContent=labels[lang]||labels.sk;
-    link.setAttribute('aria-haspopup','dialog');
-    link.addEventListener('click',event=>{
-      event.preventDefault();
-      requestInstall();
+    const labels={sk:'📲 Nainštalovať aplikáciu',cs:'📲 Nainstalovat aplikaci',pl:'📲 Zainstaluj aplikację'};
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='app-install-menu-link';
+    button.dataset.appInstallMenu='';
+    button.textContent=labels[lang]||labels.sk;
+    button.setAttribute('aria-haspopup','dialog');
+    button.hidden=isStandalone();
+    window.addEventListener('appinstalled',()=>{button.hidden=true});
+    button.addEventListener('click',async()=>{
+      nav.classList.remove('is-open');
+      document.querySelector('.menu')?.setAttribute('aria-expanded','false');
+      try{await requestInstall()}catch(e){showInstallHelp()}
     });
-    nav.prepend(link);
+    nav.prepend(button);
   }
 
   window.ZahradaApp={

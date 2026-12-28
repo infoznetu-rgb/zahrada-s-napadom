@@ -208,14 +208,11 @@ html[data-garden-theme="dark"] .home-page #obsah .home-discovery-grid>a :is(b,sm
 @media(max-width:340px){.home-page .site-header .top{flex-wrap:wrap!important}.home-page .home-search>div{grid-template-columns:1fr!important}}
 </style>
 <style id="home-install-style">
-.home-page #obsah .atelier-install{margin-top:16px}
-.home-page #obsah #home-install-app{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border:1px solid #52744b;border-radius:999px;background:transparent;color:#28563d;font:700 .95rem/1.3 system-ui,sans-serif;cursor:pointer}
-.home-page #obsah #home-install-app:hover{background:#e2edde}
-.home-page #obsah #home-install-app:focus-visible{outline:3px solid #b77935;outline-offset:3px}
-html[data-garden-theme="dark"] .home-page #obsah #home-install-app{color:#e5eee5;border-color:#94b38c}
-html[data-garden-theme="dark"] .home-page #obsah #home-install-app:hover{background:#294638}
-.home-page #obsah #home-install-app[hidden]{display:none}
-@media(display-mode:standalone){.home-page #obsah .atelier-install{display:none}}
+.home-page #mobile-nav>button.app-install-menu-link{display:flex;align-items:center;gap:8px;min-width:0;min-height:48px;padding:10px 12px;border:1px solid #719578;border-radius:12px;background:#e2edde;color:#203e30;font:700 .88rem/1.25 system-ui,sans-serif;text-align:left;cursor:pointer}
+.home-page #mobile-nav>button.app-install-menu-link[hidden]{display:none}
+.home-page #mobile-nav>button.app-install-menu-link:focus-visible{outline:3px solid #b77935;outline-offset:2px}
+html[data-garden-theme="dark"] .home-page #mobile-nav>button.app-install-menu-link{background:#294638;color:#e5eee5;border-color:#94b38c}
+@media(display-mode:standalone){.home-page #mobile-nav>button.app-install-menu-link{display:none!important}}
 </style>
 </head>
 <body class="home-page" data-seo-source="static">
@@ -249,6 +246,7 @@ html[data-garden-theme="dark"] .home-page #obsah #home-install-app:hover{backgro
       </button>
     </div>
     <nav id="mobile-nav" class="mobile-nav container" aria-label="Mobilná navigácia">
+      <button id="home-install-app" class="app-install-menu-link" data-app-install-menu type="button" aria-haspopup="dialog"><span aria-hidden="true">📲</span> Nainštalovať aplikáciu</button>
       <a href="/temy/zahrada.html">Záhrada</a>
       <a href="/dielna-s-napadom/">Dielňa s nápadom</a> <a href="/fotogaleria/">Fotogaléria</a>
       <a href="blog.html">Blog a návody</a>
@@ -277,7 +275,6 @@ html[data-garden-theme="dark"] .home-page #obsah #home-install-app:hover{backgro
         <a class="atelier-button" href="/dielna-s-napadom/">Vstúpiť do dielne <span aria-hidden="true">↗</span></a>
         <a class="atelier-secondary" href="/blog.html">Objaviť záhradné návody →</a>
         <a class="atelier-guides" href="/blog.html">Čítať návody →</a>
-        <div class="atelier-install"><button id="home-install-app" type="button" aria-haspopup="dialog"><span aria-hidden="true">📲</span> Nainštalovať aplikáciu</button></div>
       </div>
       <a class="atelier-feature" href="/napady/terasova-hojdacia-lavicka/">
         <img src="/fotogaleria/foto/1000008728.webp" width="1004" height="1200" fetchpriority="high" alt="Ručne vyrobená oceľová hojdačka s drevenou lavičkou v záhrade">
@@ -590,7 +587,7 @@ html[data-garden-theme="dark"] .home-page #obsah #home-install-app:hover{backgro
 <script src="/garden-welcome.js?v=17"></script><script>(function(){const b=document.getElementById('garden-theme-toggle');if(!b)return;const root=document.documentElement;function sync(){b.setAttribute('aria-pressed',String(root.dataset.gardenTheme==='dark'));b.title=root.dataset.gardenTheme==='dark'?'Svetlý režim':'Tmavý režim'}sync();b.addEventListener('click',function(){const dark=root.dataset.gardenTheme!=='dark';root.dataset.gardenTheme=dark?'dark':'light';try{localStorage.setItem('garden-theme',root.dataset.gardenTheme)}catch(e){}sync()})})();</script>
 <script id="cinematic-home-motion-v1">(()=>{const main=document.querySelector('.home-page #obsah');if(!main)return;const scenes=[['rychly-start','01 / OBJAVUJ'],['teraz-v-zahrade','02 / V RYTME PRÍRODY'],['projekty','03 / Z VLASTNEJ DIELNE'],['blog-home','04 / PRÍBEHY A NÁPADY'],['komunita','05 / SPOLOČNE']];const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;const observer=!reduced&&'IntersectionObserver'in window?new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){e.target.classList.add('cinema-enter');observer.unobserve(e.target)}},{threshold:.08}):null;for(const [id,label] of scenes){const el=document.getElementById(id);if(el){el.dataset.cinemaScene=label;observer?.observe(el)}}if(reduced)return;const bar=document.createElement('div');bar.id='cinema-progress';bar.setAttribute('aria-hidden','true');document.body.append(bar);let pending=false;const draw=()=>{pending=false;const max=document.documentElement.scrollHeight-innerHeight;bar.style.transform='scaleX('+Math.max(0,Math.min(1,max>0?scrollY/max:0))+')'};const queue=()=>{if(!pending){pending=true;requestAnimationFrame(draw)}};addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);draw()})();</script>
 <dialog id="home-install-help" aria-labelledby="home-install-help-title" style="border:1px solid #9cb49c;border-radius:18px;padding:24px;max-width:min(420px,85vw);color:#244638;background:#fffdf7"><h2 id="home-install-help-title">Nainštalovať aplikáciu</h2><p>V Chrome otvor ponuku ⋮ a vyber „Nainštalovať aplikáciu“ alebo „Pridať na plochu“. Na iPhone otvor stránku v Safari, stlač Zdieľať a potom Pridať na plochu.</p><form method="dialog"><button type="submit">Rozumiem</button></form></dialog>
-<script id="home-install-action">(()=>{const b=document.getElementById('home-install-app');if(!b)return;const hide=()=>{b.hidden=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true};hide();window.addEventListener('appinstalled',()=>{b.hidden=true});b.addEventListener('click',async()=>{try{if(typeof window.ZahradaApp?.requestInstall==='function'){await window.ZahradaApp.requestInstall();return}}catch(e){}const d=document.getElementById('home-install-help');if(d?.showModal)d.showModal();else alert('V ponuke prehliadača vyber Nainštalovať aplikáciu alebo Pridať na plochu.');});})();</script>
+<script id="home-install-action">(()=>{const b=document.getElementById('home-install-app');if(!b)return;const hide=()=>{b.hidden=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true};hide();window.addEventListener('appinstalled',()=>{b.hidden=true});b.addEventListener('click',async()=>{document.getElementById('mobile-nav')?.classList.remove('is-open');document.querySelector('.menu')?.setAttribute('aria-expanded','false');try{if(typeof window.ZahradaApp?.requestInstall==='function'){await window.ZahradaApp.requestInstall();return}}catch(e){}const d=document.getElementById('home-install-help');if(d?.showModal)d.showModal();else alert('V ponuke prehliadača vyber Nainštalovať aplikáciu alebo Pridať na plochu.');});})();</script>
 </body>
 </html>
 
